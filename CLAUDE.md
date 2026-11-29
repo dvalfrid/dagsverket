@@ -30,7 +30,7 @@ ceremony: the `/commit-workflow` skill.
 ## Conventions
 
 - Mutations `publish(...keys)` on `lib/bus`; clients revalidate matching SWR keys via `/api/stream`.
-- The dashboard header owns one day/week navigator (`lib/weekNav`); timetable widgets read the shown day/week from `useWeekNav()` instead of `todayKey()`. It drifts back to today after 2 min idle. Calendar day view = one column per visible feed.
+- The dashboard header owns one day/week navigator (`lib/weekNav`); timetable widgets read the shown day/week from `useWeekNav()` instead of `todayKey()`. It drifts back to today after 2 min idle. Calendar day view = one column per visible feed; tapping a day header in week view calls `showDay(day)`.
 - Dates are `"YYYY-MM-DD"` keys everywhere chores/meals are involved; helpers in `lib/dates.ts` (all UTC-based, no DST traps).
 - Chore recurrence: `daily | weekdays | weekly | custom`; `weekdaysMask` bit 0 = Monday.
 - Admin-only APIs gated by `isAdmin()`; shopping + chore-toggle are intentionally open (kids' devices have no login).

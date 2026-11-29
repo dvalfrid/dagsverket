@@ -26,6 +26,11 @@ export function addDays(key: string, days: number): string {
   return new Date(keyToDate(key).getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** Whole days from `from` to `to` (negative when `to` is earlier). */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((keyToDate(to).getTime() - keyToDate(from).getTime()) / DAY_MS);
+}
+
 /** 0 = Monday .. 6 = Sunday for a date key. */
 export function weekdayIndex(key: string): number {
   return (keyToDate(key).getUTCDay() + 6) % 7;

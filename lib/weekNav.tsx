@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { addDays, todayKey, weekStart } from "./dates";
+import { addDays, daysBetween, todayKey, weekStart } from "./dates";
 
 export type NavMode = "day" | "week";
 
@@ -26,6 +26,8 @@ interface DateNav {
   prev: () => void;
   next: () => void;
   reset: () => void;
+  /** Switch to day mode on `day` ("YYYY-MM-DD"); a no-op outside a provider. */
+  showDay: (day: string) => void;
 }
 
 const DateNavContext = createContext<DateNav | null>(null);
@@ -53,6 +55,10 @@ export function WeekNavProvider({
   const prev = useCallback(() => step(-1), [step]);
   const next = useCallback(() => step(1), [step]);
   const reset = useCallback(() => setOffset(0), []);
+  const showDay = useCallback((target: string) => {
+    setOffset(daysBetween(todayKey(), target));
+    setMode("day");
+  }, []);
 
   useEffect(() => {
     if (offset === 0) return;
@@ -69,8 +75,8 @@ export function WeekNavProvider({
   }, [offset, reset]);
 
   const value = useMemo(
-    () => ({ mode, setMode, day, from, isCurrent, prev, next, reset }),
-    [mode, day, from, isCurrent, prev, next, reset],
+    () => ({ mode, setMode, day, from, isCurrent, prev, next, reset, showDay }),
+    [mode, day, from, isCurrent, prev, next, reset, showDay],
   );
   return <DateNavContext.Provider value={value}>{children}</DateNavContext.Provider>;
 }
@@ -90,5 +96,6 @@ export function useWeekNav(): DateNav {
     prev: noop,
     next: noop,
     reset: noop,
+    showDay: noop,
   };
 }
