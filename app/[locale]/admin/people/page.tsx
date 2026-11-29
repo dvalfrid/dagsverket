@@ -3,8 +3,17 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLiveData, apiFetch } from "@/lib/useLiveData";
-import { Button, Field, inputClass } from "@/components/ui";
-import { PageTitle, ListCard, ListRow, DeleteButton } from "@/components/admin/parts";
+import { Field, inputClass } from "@/components/ui";
+import {
+  PageTitle,
+  ListCard,
+  ListRow,
+  EmptyRow,
+  AddForm,
+  Check,
+  ColorInput,
+  DeleteButton,
+} from "@/components/admin/parts";
 
 interface Person {
   id: string;
@@ -16,6 +25,7 @@ interface Person {
 
 export default function PeopleAdmin() {
   const t = useTranslations("admin.people");
+  const ta = useTranslations("admin");
   const { data, mutate } = useLiveData<Person[]>("/api/people");
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState("🙂");
@@ -42,71 +52,70 @@ export default function PeopleAdmin() {
 
   return (
     <>
-      <PageTitle>{t("title")}</PageTitle>
+      <PageTitle intro={`${t("intro")} ${ta("autosave")}`}>{t("title")}</PageTitle>
 
       <ListCard>
+        {data && data.length === 0 ? <EmptyRow>{t("empty")}</EmptyRow> : null}
         {(data ?? []).map((p) => (
           <ListRow key={p.id}>
-            <input
-              type="color"
+            <ColorInput
               value={p.color}
-              onChange={(e) => patch(p.id, { color: e.target.value })}
-              className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent"
+              onChange={(color) => patch(p.id, { color })}
+              label={`${t("color")} – ${p.name}`}
             />
             <input
               value={p.avatarEmoji}
               onChange={(e) => patch(p.id, { avatarEmoji: e.target.value })}
-              className={inputClass("w-14 text-center")}
+              aria-label={`${t("emoji")} – ${p.name}`}
+              title={t("emojiHint")}
+              className={inputClass("w-14 shrink-0 px-2 text-center text-lg")}
             />
             <input
               defaultValue={p.name}
-              onBlur={(e) => e.target.value !== p.name && patch(p.id, { name: e.target.value })}
-              className={inputClass("flex-1")}
+              onBlur={(e) =>
+                e.target.value.trim() &&
+                e.target.value !== p.name &&
+                patch(p.id, { name: e.target.value })
+              }
+              aria-label={t("name")}
+              className={inputClass("min-w-0 flex-1 basis-40 font-medium")}
             />
-            <label className="flex shrink-0 items-center gap-1.5 text-xs text-text-muted">
-              <input
-                type="checkbox"
+            <div className="flex items-center gap-1 max-sm:w-full max-sm:justify-between">
+              <Check
                 checked={p.isChild}
-                onChange={(e) => patch(p.id, { isChild: e.target.checked })}
+                onChange={(isChild) => patch(p.id, { isChild })}
+                label={t("isChild")}
               />
-              {t("isChild")}
-            </label>
-            <DeleteButton onConfirm={() => remove(p.id)} />
+              <DeleteButton name={p.name} onConfirm={() => remove(p.id)} />
+            </div>
           </ListRow>
         ))}
       </ListCard>
 
-      <form onSubmit={add} className="card mt-4 flex flex-wrap items-end gap-3 p-4">
+      <AddForm title={t("newTitle")} submitLabel={t("add")} disabled={!name.trim()} onSubmit={add}>
+        <Field label={t("name")} className="flex-1 basis-48">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("namePlaceholder")}
+            className={inputClass()}
+          />
+        </Field>
         <Field label={t("emoji")}>
           <input
             value={emoji}
             onChange={(e) => setEmoji(e.target.value)}
-            className={inputClass("w-16 text-center")}
+            title={t("emojiHint")}
+            className={inputClass("w-20 text-center text-lg")}
           />
         </Field>
         <Field label={t("color")}>
-          <input
-            type="color"
-            value={color}
-            onChange={(e) => setColor(e.target.value)}
-            className="h-9 w-16 rounded-lg border border-border bg-transparent"
-          />
+          <ColorInput value={color} onChange={setColor} label={t("color")} className="w-16" />
         </Field>
-        <Field label={t("name")}>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className={inputClass("min-w-40")}
-          />
-        </Field>
-        <label className="flex items-center gap-1.5 pb-2 text-sm text-text-muted">
-          <input type="checkbox" checked={isChild} onChange={(e) => setIsChild(e.target.checked)} />
-          {t("isChild")}
-        </label>
-        <Button type="submit" variant="primary">
-          {t("add")}
-        </Button>
-      </form>
+        <div className="pb-0.5">
+          <Check checked={isChild} onChange={setIsChild} label={t("isChild")} />
+        </div>
+      </AddForm>
     </>
   );
 }

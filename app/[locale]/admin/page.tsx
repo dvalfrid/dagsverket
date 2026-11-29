@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { CheckCircle2, ChevronRight, Circle } from "lucide-react";
 import { useLiveData } from "@/lib/useLiveData";
-import { PageTitle } from "@/components/admin/parts";
-import { cn } from "@/components/ui";
+import { PageTitle, Section } from "@/components/admin/parts";
 
 export default function AdminOverview() {
   const t = useTranslations("admin");
@@ -13,40 +13,59 @@ export default function AdminOverview() {
   const { data: devices } = useLiveData<{ pending: unknown[]; paired: unknown[] }>("/api/devices");
   const { data: feeds } = useLiveData<unknown[]>("/api/calendar/feeds");
 
-  const stats = [
-    { key: "people", href: "/admin/people", value: people?.length },
-    { key: "profiles", href: "/admin/profiles", value: profiles?.length },
-    {
-      key: "devices",
-      href: "/admin/devices",
-      value: devices ? `${devices.paired.length} / ${devices.pending.length}` : undefined,
-    },
-    { key: "calendar", href: "/admin/calendar", value: feeds?.length },
+  // The order a new household sets things up in; each step links to its page.
+  const steps = [
+    { key: "people", href: "/admin/people", count: people?.length },
+    { key: "calendar", href: "/admin/calendar", count: feeds?.length },
+    { key: "profiles", href: "/admin/profiles", count: profiles?.length },
+    { key: "devices", href: "/admin/devices", count: devices?.paired.length },
   ] as const;
 
   return (
     <>
-      <PageTitle sub="Dagsverket">{t("nav.overview")}</PageTitle>
-      <div className="grid grid-cols-2 gap-4">
-        {stats.map((s) => (
-          <Link
-            key={s.key}
-            href={s.href}
-            className="card p-5 transition-colors hover:bg-surface-hover"
-          >
-            <p className="text-xs uppercase tracking-wide text-text-subtle">{t(`nav.${s.key}`)}</p>
-            <p className={cn("mt-2 text-3xl font-semibold tabular-nums")}>{s.value ?? "–"}</p>
-          </Link>
-        ))}
-      </div>
+      <PageTitle intro={t("overview.intro")}>{t("nav.overview")}</PageTitle>
+
       {devices && devices.pending.length > 0 ? (
         <Link
           href="/admin/devices"
-          className="mt-4 block rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent"
+          className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm font-medium text-accent"
         >
-          {devices.pending.length} {t("devices.pending").toLowerCase()} →
+          {t("overview.pendingBanner", { n: devices.pending.length })}
+          <ChevronRight size={18} className="shrink-0" />
         </Link>
       ) : null}
+
+      <Section title={t("overview.gettingStarted")}>
+        <ol className="card divide-y divide-border p-0">
+          {steps.map((s, i) => {
+            const done = (s.count ?? 0) > 0;
+            return (
+              <li key={s.key}>
+                <Link
+                  href={s.href}
+                  className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-hover"
+                >
+                  {done ? (
+                    <CheckCircle2 size={24} className="shrink-0 text-success" />
+                  ) : (
+                    <Circle size={24} className="shrink-0 text-text-subtle" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">
+                      {i + 1}. {t(`overview.steps.${s.key}.title`)}
+                    </p>
+                    <p className="text-sm text-text-subtle">{t(`overview.steps.${s.key}.text`)}</p>
+                  </div>
+                  {done ? (
+                    <span className="shrink-0 text-sm tabular-nums text-text-muted">{s.count}</span>
+                  ) : null}
+                  <ChevronRight size={18} className="shrink-0 text-text-subtle" />
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </Section>
     </>
   );
 }

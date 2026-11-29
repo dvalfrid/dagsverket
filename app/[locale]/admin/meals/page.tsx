@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLiveData, apiFetch } from "@/lib/useLiveData";
 import { todayKey, weekStart, weekDays, addDays, isoWeek } from "@/lib/dates";
 import { weekdayMessageKey } from "@/lib/format";
-import { inputClass } from "@/components/ui";
+import { Button, inputClass, cn } from "@/components/ui";
 import { PageTitle } from "@/components/admin/parts";
 
 interface Meal {
@@ -21,7 +21,9 @@ export default function MealsAdmin() {
   const t = useTranslations("admin.meals");
   const tc = useTranslations("common");
   const tw = useTranslations("weekday");
-  const [from, setFrom] = useState(() => weekStart(todayKey()));
+  const today = todayKey();
+  const thisWeek = weekStart(today);
+  const [from, setFrom] = useState(thisWeek);
   const days = weekDays(from);
   const to = days[6];
 
@@ -40,24 +42,35 @@ export default function MealsAdmin() {
     mutate();
   }
 
+  const arrow = "rounded-xl border border-border p-2.5 hover:bg-surface-hover";
+
   return (
     <>
-      <PageTitle>{t("title")}</PageTitle>
+      <PageTitle intro={t("intro")}>{t("title")}</PageTitle>
 
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <button
           onClick={() => setFrom(addDays(from, -7))}
-          className="rounded-lg border border-border p-2 hover:bg-surface-hover"
+          className={arrow}
+          aria-label={t("prevWeek")}
+          title={t("prevWeek")}
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={18} />
         </button>
-        <span className="text-sm font-medium">{tc("week", { n: isoWeek(from) })}</span>
+        <span className="min-w-24 text-center font-medium">{tc("week", { n: isoWeek(from) })}</span>
         <button
           onClick={() => setFrom(addDays(from, 7))}
-          className="rounded-lg border border-border p-2 hover:bg-surface-hover"
+          className={arrow}
+          aria-label={t("nextWeek")}
+          title={t("nextWeek")}
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={18} />
         </button>
+        {from !== thisWeek ? (
+          <Button variant="ghost" onClick={() => setFrom(thisWeek)}>
+            {t("thisWeek")}
+          </Button>
+        ) : null}
       </div>
 
       <div className="space-y-2">
@@ -67,10 +80,10 @@ export default function MealsAdmin() {
             <DayRow
               key={`${date}:${meal?.id ?? "new"}`}
               date={date}
-              label={tw(weekdayMessageKey(date))}
+              isToday={date === today}
+              label={`${tw(weekdayMessageKey(date))} ${Number(date.slice(8))}/${Number(date.slice(5, 7))}`}
               meal={meal}
               onSave={save}
-              titlePlaceholder={t("meal")}
             />
           );
         })}
@@ -81,29 +94,41 @@ export default function MealsAdmin() {
 
 function DayRow({
   date,
+  isToday,
   label,
   meal,
   onSave,
-  titlePlaceholder,
 }: {
   date: string;
+  isToday: boolean;
   label: string;
   meal?: Meal;
   onSave: (date: string, title: string, notes: string) => void;
-  titlePlaceholder: string;
 }) {
+  const t = useTranslations("admin.meals");
   const [title, setTitle] = useState(meal?.title ?? "");
   const [notes, setNotes] = useState(meal?.notes ?? "");
 
   return (
-    <div className="card flex flex-col gap-2 p-3 sm:flex-row sm:items-start">
-      <span className="w-24 shrink-0 pt-2 text-xs uppercase tracking-wide text-text-subtle">
-        {label} {date.slice(8)}
+    <div
+      className={cn(
+        "card flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:p-4",
+        isToday && "border-accent/50",
+      )}
+    >
+      <span
+        className={cn(
+          "shrink-0 text-sm font-medium sm:w-32 sm:pt-2",
+          isToday ? "text-accent" : "text-text-muted",
+        )}
+      >
+        {label}
       </span>
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <input
           value={title}
-          placeholder={titlePlaceholder}
+          placeholder={t("meal")}
+          aria-label={`${t("meal")} – ${label}`}
           onChange={(e) => setTitle(e.target.value)}
           onBlur={() =>
             (title !== (meal?.title ?? "") || notes !== (meal?.notes ?? "")) &&
@@ -111,14 +136,19 @@ function DayRow({
           }
           className={inputClass()}
         />
-        <textarea
-          value={notes}
-          rows={notes ? 3 : 1}
-          placeholder="Ingredienser, en per rad – ‘500 g · nötfärs’"
-          onChange={(e) => setNotes(e.target.value)}
-          onBlur={() => title.trim() && notes !== (meal?.notes ?? "") && onSave(date, title, notes)}
-          className={inputClass("resize-none text-xs")}
-        />
+        {title.trim() || notes ? (
+          <textarea
+            value={notes}
+            rows={notes ? Math.min(6, notes.split("\n").length + 1) : 2}
+            placeholder={t("notes")}
+            aria-label={t("notes")}
+            onChange={(e) => setNotes(e.target.value)}
+            onBlur={() =>
+              title.trim() && notes !== (meal?.notes ?? "") && onSave(date, title, notes)
+            }
+            className={inputClass("resize-y text-sm")}
+          />
+        ) : null}
       </div>
     </div>
   );

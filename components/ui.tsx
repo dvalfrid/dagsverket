@@ -66,11 +66,22 @@ export function Button({
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  className,
+  children,
+}: {
+  label: string;
+  hint?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
+    <label className={cn("flex min-w-0 flex-col gap-1.5 text-sm", className)}>
       <span className="font-medium text-text-muted">{label}</span>
       {children}
+      {hint ? <span className="text-xs text-text-subtle">{hint}</span> : null}
     </label>
   );
 }

@@ -43,6 +43,7 @@ export const GET = handler(async (req) => {
       personId: c.personId,
       recurrence: c.recurrence,
       weekdaysMask: c.weekdaysMask,
+      active: c.active,
       occurrences: occurrencesInRange(c, from, to),
       completions: byChore.get(c.id) ?? {},
     })),
