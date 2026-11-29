@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { CheckCircle2, Circle, ListChecks } from "lucide-react";
 import { useLiveData, apiFetch } from "@/lib/useLiveData";
 import { todayKey, weekStart, weekDays } from "@/lib/dates";
+import { useWeekNav } from "@/lib/weekNav";
 import { weekdayMessageKey } from "@/lib/format";
 import { cn, WidgetFrame, EmptyState } from "../ui";
 import type { WidgetProps } from "../DashboardGrid";
@@ -36,7 +37,9 @@ export function ChoresWidget({ config, profile }: WidgetProps) {
   const view = config.options.view ?? "today";
   const personId = scope === "person" ? profile.person?.id : undefined;
 
-  const from = weekStart(todayKey());
+  // Only the week view follows the header's week arrows; "today" stays on today.
+  const weekNav = useWeekNav();
+  const from = view === "week" ? weekNav.from : weekStart(todayKey());
   const url = `/api/chores?from=${from}${personId ? `&personId=${personId}` : ""}`;
 
   const { data, mutate } = useLiveData<ChoresResponse>(url);

@@ -16,22 +16,40 @@ import { useCalendarFeeds, FeedChips } from "./feeds";
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
 export function CalendarWidget({ config }: WidgetProps) {
-  const t = useTranslations("widget.calendar");
-
-  if (config.options.view === "week") {
-    return (
-      <WidgetFrame title={t("title")} icon={<CalendarDays size={16} />}>
-        <CalendarWeek
-          widgetId={config.id}
-          feedIds={config.options.feedIds}
-          hourStart={config.options.hourStart ?? 8}
-          hourEnd={config.options.hourEnd ?? 20}
-        />
-      </WidgetFrame>
-    );
+  if (config.options.view === "week" || config.options.view === "day") {
+    return <CalendarWeekWidget config={config} />;
   }
 
   return <CalendarAgenda config={config} />;
+}
+
+function CalendarWeekWidget({ config }: Pick<WidgetProps, "config">) {
+  const t = useTranslations("widget.calendar");
+  // The feed toggles live in the header's action slot (same row as the title)
+  // so they don't eat vertical space from the week grid.
+  const feeds = useCalendarFeeds(config.id, config.options.feedIds);
+
+  return (
+    <WidgetFrame
+      title={t("title")}
+      icon={<CalendarDays size={16} />}
+      action={
+        <FeedChips
+          feeds={feeds.available}
+          hidden={feeds.hidden}
+          onToggle={feeds.toggle}
+          className="justify-end"
+        />
+      }
+    >
+      <CalendarWeek
+        feeds={feeds}
+        feedIds={config.options.feedIds}
+        hourStart={config.options.hourStart ?? 8}
+        hourEnd={config.options.hourEnd ?? 20}
+      />
+    </WidgetFrame>
+  );
 }
 
 function CalendarAgenda({ config }: Pick<WidgetProps, "config">) {

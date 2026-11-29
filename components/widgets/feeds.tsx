@@ -56,18 +56,22 @@ export function useCalendarFeeds(widgetId: string, allowIds?: string[]) {
   return { available, hidden, toggle, isVisible };
 }
 
+export type CalendarFeeds = ReturnType<typeof useCalendarFeeds>;
+
 export function FeedChips({
   feeds,
   hidden,
   onToggle,
+  className = "mb-2",
 }: {
   feeds: Feed[];
   hidden: Set<string>;
   onToggle: (id: string) => void;
+  className?: string;
 }) {
   if (feeds.length < 2) return null;
   return (
-    <div className="mb-2 flex flex-wrap gap-1.5">
+    <div className={cn("flex flex-wrap gap-1.5", className)}>
       {feeds.map((f) => {
         const off = hidden.has(f.id);
         return (

@@ -34,7 +34,14 @@
     "unpairedBody": "This device hasn't been paired yet.",
     "goToPairing": "Show pairing code",
     "openAdmin": "Admin",
-    "offline": "No connection to the server"
+    "offline": "No connection to the server",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "modeDay": "Day",
+    "modeWeek": "Week"
   },
   "widget": {
     "clock": { "title": "Clock" },
@@ -144,6 +151,7 @@
       "viewWeek": "Whole week",
       "calViewAgenda": "Agenda (list)",
       "calViewWeek": "Week (timetable)",
+      "calViewDay": "Day (timetable)",
       "help": {
         "clock": "Large clock with today's date. Turn on the week number if you want it on the wall.",
         "calendar": "Events from your calendar feeds. ‘View’: Agenda lists upcoming events (‘Days ahead’ 1–90 sets the horizon; if nothing falls in it, the next events still show). Week shows Mon–Sun as a timetable between ‘From hour’ and ‘To hour’ — best at size L or XL. ‘Calendars’: tick which feeds this profile may see (all if none ticked). On screen you can then toggle each calendar with the buttons at the top of the widget — the choice is remembered per iPad.",
