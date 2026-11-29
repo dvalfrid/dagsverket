@@ -23,9 +23,9 @@ ceremony: the `/commit-workflow` skill.
 
 - `app/[locale]/` — `page.tsx` (dashboard), `pair/`, `admin/*`
 - `app/api/**/route.ts` — all handlers use `handler()` from `lib/http.ts` (JSON errors + `{ admin: true }` gate)
-- `lib/` — `db`, `auth` (cookie session + PIN) + `signing` (HMAC, no Next imports) + `loginLimiter` (PIN attempt back-off), `device` (pairing), `dates` (UTC date-key math, Monday-first, ISO week), `recurrence`, `ics` + `calendar` (feed sync), `calendarLayout` (week-view lane packing), `weekNav` (dashboard day/week navigation context), `bus` (SSE), `widgets` (config schema + defaults), `useLiveData` (SWR + SSE), `format`, `http` (`handler()` wrapper)
+- `lib/` — `db`, `auth` (cookie session + PIN) + `signing` (HMAC, no Next imports) + `loginLimiter` (PIN attempt back-off), `device` (pairing), `dates` (UTC date-key math, Monday-first, ISO week), `recurrence`, `ics` + `calendar` (feed sync), `calendarLayout` (week-view lane packing), `weekNav` (dashboard day/week navigation context), `bus` (SSE), `widgets` (config schema + defaults), `profileChecks` (profile warnings, new-tile defaults, tile moves), `useLiveData` (SWR + SSE), `format`, `http` (`handler()` wrapper)
 - `components/widgets/` — Clock, Calendar, Chores, Shopping, Meals; registered in `DashboardGrid.tsx`
-- `components/admin/` — console; `ProfileEditor.tsx` has the dnd-kit widget editor
+- `components/admin/` — console; profiles: overview at `admin/profiles`, one page per profile at `admin/profiles/[id]` (`ProfileEditor.tsx`: dnd-kit + arrow tile editor, autosaves), miniature + type picker in `profileParts.tsx`
 
 ## Conventions
 

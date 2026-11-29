@@ -138,20 +138,15 @@
     },
     "profiles": {
       "title": "Profiler",
-      "add": "Lägg till",
       "name": "Namn",
-      "type": "Typ",
-      "typeAdmin": "Förälder",
-      "typeFamily": "Familj",
-      "typeChild": "Barn",
       "locale": "Språk",
       "localeDefault": "Standard",
       "theme": "Tema",
       "themeDark": "Mörkt",
       "themeLight": "Ljust",
-      "person": "Kopplad person",
+      "person": "Kopplad person (valfritt)",
       "widgets": "Rutor på skärmen",
-      "widgetsHint": "Lägg till rutor med knapparna nedan. Dra i handtaget ⋮⋮ för att ändra ordning – ordningen styr var rutorna hamnar på skärmen.",
+      "widgetsHint": "Rutorna läggs ut i den ordning de står i listan: från vänster till höger, uppifrån och ned. Flytta dem med pilarna eller dra i handtaget ⋮⋮.",
       "opt": {
         "size": "Storlek",
         "days": "Dagar framåt",
@@ -177,25 +172,98 @@
         "shopping": "Delad inköpslista. Alla parade skärmar kan lägga till varor och bocka av – ändringar syns direkt på övriga skärmar.",
         "meals": "Planerade middagar. ‘Dagar framåt’ (1–21) styr hur många dagar som listas, med start idag."
       },
-      "intro": "En profil bestämmer vilka rutor en skärm visar och i vilken ordning. Flera skärmar kan dela samma profil.",
-      "newTitle": "Lägg till en profil",
+      "intro": "En profil bestämmer vad en skärm visar: vilka rutor, hur stora och i vilken ordning. Flera skärmar kan dela samma profil, till exempel två iPads i köket. Tryck på en profil för att ändra den.",
+      "newTitle": "Skapa en ny profil",
       "namePlaceholder": "T.ex. Köket",
-      "settings": "Inställningar",
-      "typeHint": "Barnprofiler visar ingen länk till admin.",
-      "personHint": "Används när en ruta bara ska visa en persons saker.",
+      "personHint": "Behövs bara om en ruta ska visa en enda persons sysslor.",
       "noPerson": "Ingen",
-      "addWidget": "Lägg till ruta",
-      "noWidgets": "Inga rutor än – lägg till en nedan.",
-      "unsaved": "Du har ändrat rutorna. Tryck Spara för att visa ändringarna på skärmarna.",
-      "drag": "Dra för att flytta",
+      "addWidget": "Lägg till en ruta",
+      "noWidgets": "Inga rutor än. Välj en ruta att lägga till nedan, eller tryck på Återställ till förslaget.",
+      "drag": "Dra för att flytta {name}",
       "removeWidget": "Ta bort rutan {name}",
       "sizes": {
-        "sm": "Liten",
-        "md": "Mellan",
-        "lg": "Stor",
-        "xl": "Extra stor"
+        "sm": "Liten – en tredjedel av bredden",
+        "md": "Mellan – halva bredden",
+        "lg": "Stor – två tredjedelar, dubbelt hög",
+        "xl": "Extra stor – hela bredden, dubbelt hög"
       },
-      "empty": "Inga profiler än. Lägg till den första nedan."
+      "empty": "Inga profiler än. Skapa den första nedan.",
+      "loading": "Laddar…",
+      "notFound": "Profilen finns inte längre. Den kan ha tagits bort.",
+      "backToList": "Alla profiler",
+      "editIntro": "Här bestämmer du vad skärmarna med den här profilen visar.",
+      "duplicate": "Kopiera profilen",
+      "copyName": "{name} (kopia)",
+      "about": "Om profilen",
+      "nameHint": "Visas bara här i admin, t.ex. ”Köket” eller ”Elsas rum”.",
+      "whoFor": "Vem är skärmen till?",
+      "types": {
+        "family": {
+          "title": "Hela familjen",
+          "description": "En delad skärm, t.ex. i köket eller hallen. Visar allas saker och har en knapp till admin."
+        },
+        "child": {
+          "title": "Ett barn",
+          "description": "Barnets egen skärm. Visar barnets egna sysslor och har ingen knapp till admin."
+        },
+        "admin": {
+          "title": "Förälder",
+          "description": "Fungerar som Hela familjen. Välj det om profilen ska vara en delad skärm."
+        }
+      },
+      "personChild": "Vilket barn?",
+      "personChildHint": "Barnets namn och symbol visas överst, och sysslorutan visar barnets sysslor.",
+      "pickChild": "Välj ett barn…",
+      "reset": "Återställ till förslaget",
+      "confirmReset": "Ersätt alla rutor med de föreslagna för den här typen av skärm? Dina egna ändringar av rutorna försvinner.",
+      "previewLabel": "Miniatyr av skärmen",
+      "previewEmpty": "Inga rutor än",
+      "previewTile": "Visa inställningarna för {name}",
+      "previewHint": "Så här ser skärmen ut på en iPad som står på bredden. Tryck på en ruta för att hitta dess inställningar. På smala skärmar hamnar rutorna under varandra.",
+      "tiles": {
+        "clock": {
+          "title": "Klocka",
+          "description": "Stor klocka med datum och veckonummer."
+        },
+        "calendar": {
+          "title": "Kalender",
+          "description": "Familjens händelser som lista, vecka eller dag."
+        },
+        "chores": {
+          "title": "Sysslor",
+          "description": "Saker att bocka av idag eller under veckan."
+        },
+        "shopping": {
+          "title": "Inköpslista",
+          "description": "Delad lista som alla skärmar kan fylla på."
+        },
+        "meals": {
+          "title": "Middagar",
+          "description": "Vad som ska ätas de närmaste dagarna."
+        }
+      },
+      "moveUp": "Flytta {name} uppåt",
+      "moveDown": "Flytta {name} nedåt",
+      "shownOn": "Skärmar som visar profilen",
+      "shownOnHint": "Vilken profil en skärm visar väljer du under Enheter.",
+      "shownOnEmpty": "Ingen skärm visar profilen än.",
+      "goToDevices": "Koppla en skärm under Enheter",
+      "shownOnList": "Visas på: {names}",
+      "shownOnNone": "Ingen skärm visar profilen än",
+      "needsLook": "Behöver ses över",
+      "dangerZone": "Ta bort",
+      "deleteHint": "{count, plural, =0 {Ingen skärm visar profilen, så inget annat påverkas.} one {En skärm visar profilen. Den blir tom tills du väljer en annan profil för den under Enheter.} other {# skärmar visar profilen. De blir tomma tills du väljer en annan profil för dem under Enheter.}}",
+      "deleteProfile": "Ta bort profilen",
+      "confirmDeleteProfile": "Ta bort profilen {name}? {count, plural, =0 {} one {En skärm blir tom tills du väljer en annan profil för den.} other {# skärmar blir tomma tills du väljer en annan profil för dem.}} Det går inte att ångra.",
+      "newHint": "Profilen får färdiga rutor som passar typen av skärm. Du kan ändra dem direkt efteråt.",
+      "create": "Skapa profilen",
+      "issues": {
+        "noWidgets": "Profilen har inga rutor, så skärmarna visar förslaget i stället. Lägg till rutor nedan.",
+        "childNoPerson": "Välj vilket barn skärmen är till, annars vet sysslorutan inte vems sysslor den ska visa.",
+        "scopeNoPerson": "Rutan ska bara visa profilens persons sysslor, men profilen har ingen person. Välj en person under Om profilen, eller välj Alla personer.",
+        "hoursOrder": "Schemat slutar innan det börjar. Sätt ”Till kl” senare än ”Från kl”.",
+        "timetableSmall": "Tips: ett schema blir lättare att läsa i storlek Stor eller Extra stor."
+      }
     },
     "chores": {
       "title": "Sysslor",
