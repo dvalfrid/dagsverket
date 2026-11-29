@@ -61,6 +61,7 @@ export default function SettingsAdmin() {
               />
               <Button
                 variant="primary"
+                className="shrink-0"
                 disabled={!/^\d{4,10}$/.test(newPin)}
                 onClick={() => {
                   save({ newPin });

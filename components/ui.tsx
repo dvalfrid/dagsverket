@@ -75,9 +75,15 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
+// cn() only joins classes, so `w-full` next to a caller's `w-14` would win in
+// the generated CSS and the caller's width would be ignored.
+const WIDTH_CLASS = /(?:^|\s)w-/;
+
+/** Text input styling; full width unless `extra` sets a `w-*` width. */
 export function inputClass(extra?: string) {
   return cn(
-    "w-full rounded-xl border border-border bg-surface-2 px-3.5 py-2 text-sm text-text",
+    !WIDTH_CLASS.test(extra ?? "") && "w-full",
+    "rounded-xl border border-border bg-surface-2 px-3.5 py-2 text-sm text-text",
     "outline-none placeholder:text-text-subtle focus:border-accent focus:ring-2 focus:ring-accent-soft",
     extra,
   );
