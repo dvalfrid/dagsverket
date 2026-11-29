@@ -49,6 +49,7 @@
       "title": "Kalender",
       "empty": "Inga händelser",
       "allDay": "Heldag",
+      "openDay": "Visa {date} i dagsvyn",
       "moreEvents": "+{n} till",
       "noneInWindow": "Inget de närmaste {days} dagarna – kommande:"
     },

@@ -49,6 +49,7 @@
       "title": "Calendar",
       "empty": "No events",
       "allDay": "All day",
+      "openDay": "Show {date} in day view",
       "moreEvents": "+{n} more",
       "noneInWindow": "Nothing in the next {days} days — coming up:"
     },

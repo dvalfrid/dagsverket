@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useLiveData } from "@/lib/useLiveData";
-import { todayKey, weekDays } from "@/lib/dates";
+import { keyToDate, todayKey, weekDays } from "@/lib/dates";
 import { useWeekNav } from "@/lib/weekNav";
 import { weekdayMessageKey, hexToRgba } from "@/lib/format";
 import { cn } from "../ui";
@@ -62,7 +62,7 @@ export function CalendarWeek({
   }, []);
 
   // Day mode shows a single wide column; the grid below works for any count.
-  const { mode, day, from } = useWeekNav();
+  const { mode, day, from, showDay } = useWeekNav();
   const days = mode === "day" ? [day] : weekDays(from);
   const to = days[days.length - 1];
 
@@ -141,6 +141,28 @@ export function CalendarWeek({
               />
               <span className="truncate">{feed.name}</span>
             </div>
+          ) : mode === "week" ? (
+            // In the week view a day header opens that day in the day view.
+            <button
+              key={key}
+              type="button"
+              onClick={() => showDay(d)}
+              aria-label={t("openDay", {
+                date: f.dateTime(keyToDate(d), {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  timeZone: "UTC",
+                }),
+              })}
+              className={cn(
+                "mx-0.5 mb-1 rounded-md py-0.5 text-center transition-colors hover:bg-surface-hover active:bg-surface-hover",
+                d === today ? "font-semibold text-accent" : "text-text-muted",
+              )}
+            >
+              <div className="uppercase tracking-wide">{tw(`${weekdayMessageKey(d)}Short`)}</div>
+              <div className="text-text-subtle">{Number(d.slice(8))}</div>
+            </button>
           ) : (
             <div
               key={key}

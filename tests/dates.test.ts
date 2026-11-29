@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { addDays, isoWeek, weekDays, weekStart, weekdayIndex } from "../lib/dates";
+import { addDays, daysBetween, isoWeek, weekDays, weekStart, weekdayIndex } from "../lib/dates";
 
 describe("date keys", () => {
   it("addDays crosses months and years", () => {
     expect(addDays("2026-01-31", 1)).toBe("2026-02-01");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2026-03-01", -1)).toBe("2026-02-28");
+  });
+
+  it("daysBetween counts whole days across DST and year ends", () => {
+    expect(daysBetween("2026-11-29", "2026-11-23")).toBe(-6);
+    expect(daysBetween("2026-03-28", "2026-03-30")).toBe(2); // spans the spring DST change
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    expect(daysBetween("2026-09-07", "2026-09-07")).toBe(0);
   });
 
   it("weekdayIndex is Monday-first", () => {
