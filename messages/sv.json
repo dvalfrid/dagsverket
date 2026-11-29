@@ -96,6 +96,7 @@
       "pinLabel": "PIN-kod",
       "submit": "Logga in",
       "wrong": "Fel PIN-kod",
+      "tooManyAttempts": "För många felaktiga försök. Försök igen om {minutes, plural, one {# minut} other {# minuter}}.",
       "logout": "Logga ut"
     },
     "people": {

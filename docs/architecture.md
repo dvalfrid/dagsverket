@@ -36,6 +36,7 @@ replicas would split the event bus and double the cron sync.
 | `app/api/**/route.ts`                         | Zod, `lib/db`, `lib/http`, `lib/bus`, domain helpers | React, components          |
 | `lib/http`                                    | `handler()`, JSON errors, the admin gate             | Prisma models              |
 | `lib/auth` + `lib/signing`                    | cookies, HMAC, bcrypt PIN                            | pages, widgets             |
+| `lib/loginLimiter`                            | counting PIN attempts, lock-outs                     | Next, the database         |
 | `lib/device`                                  | pairing codes, device ↔ profile                      | widgets, UI                |
 | `lib/dates`, `lib/recurrence`                 | `"YYYY-MM-DD"` keys, ISO weeks, chore rules          | time zones beyond `TZ`     |
 | `lib/ics` + `lib/calendar`                    | fetching and expanding ICS, writing events           | HTTP requests from clients |
@@ -105,6 +106,13 @@ a wall screen working for months without anyone typing a password on it.
 Admin access is a PIN, hashed with bcrypt in `Setting`, bootstrapped from
 `ADMIN_PIN` on first start and changeable in the console. A correct PIN gives a
 signed `dv_admin` cookie for 30 days. Per-person PINs are on the roadmap (v2).
+
+Attempts are rate-limited in memory (`lib/loginLimiter.ts`): per client (the
+last `X-Forwarded-For` entry) five free failures, then a lock doubling from 30 s
+to 1 h; globally at most 20 failures per 15 minutes. The client key can be
+forged by anyone talking to Next directly, so the global cap is what bounds a
+brute force, at the price of locking the real admin out while it lasts. A
+restart clears the limiter.
 
 ### Cookies are signed, and `Secure` only over HTTPS
 
@@ -183,11 +191,9 @@ push to `main` and semver tags plus `:latest` on releases.
 | ICS feed content     | Untrusted text: parsed, never rendered as HTML, never executed.                |
 | `.env` / environment | Trusted. `AUTH_SECRET` and `ADMIN_PIN` never leave the server.                 |
 
-Known gaps, tracked as issues:
+Known gap, tracked as an issue:
 [#10](https://github.com/dvalfrid/dagsverket/issues/10) (ICS fetch has no
-timeout, size cap or scheme allow-list) and
-[#11](https://github.com/dvalfrid/dagsverket/issues/11) (no rate limit on admin
-PIN attempts).
+timeout, size cap or scheme allow-list).
 
 ## Tests, in short
 

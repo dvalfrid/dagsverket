@@ -7,6 +7,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    /** The rest of the JSON error body, e.g. `retryAfter` on a 429. */
+    public details: Record<string, unknown> = {},
   ) {
     super(message);
   }
@@ -35,7 +37,7 @@ export async function apiFetch<T = unknown>(
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new ApiError(body.error ?? res.statusText, res.status);
+    throw new ApiError(body.error ?? res.statusText, res.status, body);
   }
   return res.json().catch(() => ({}) as T);
 }

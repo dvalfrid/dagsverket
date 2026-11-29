@@ -96,6 +96,7 @@
       "pinLabel": "PIN",
       "submit": "Sign in",
       "wrong": "Wrong PIN",
+      "tooManyAttempts": "Too many wrong attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "logout": "Sign out"
     },
     "people": {
