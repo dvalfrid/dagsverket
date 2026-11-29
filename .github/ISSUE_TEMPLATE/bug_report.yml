@@ -1,0 +1,56 @@
+name: Bug report
+description: Something on the dashboard, admin console or pairing doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste your `AUTH_SECRET`, admin PIN, `.env`, ICS feed URLs or family data here.** Proton share links grant read access to the calendar — describe the feed instead ("a Proton calendar with recurring all-day events").
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Which screen or widget, and what did it show or do?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. …
+        2. …
+  - type: input
+    id: version
+    attributes:
+      label: Dagsverket version
+      placeholder: "0.1.0 (image tag), or a commit sha for a local build"
+    validations:
+      required: true
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: How it runs
+      options:
+        - Docker image from GHCR
+        - Docker, built from source
+        - npm run dev / npm start
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: "iPad (iPadOS 26), Safari — wall display, kitchen profile"
+  - type: textarea
+    id: log
+    attributes:
+      label: Server log
+      description: "`docker compose logs dagsverket` — check it for personal data before pasting."
+      render: text
