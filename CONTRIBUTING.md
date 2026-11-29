@@ -40,7 +40,10 @@ cp .env.example .env          # set AUTH_SECRET (>=16 chars) and ADMIN_PIN
 npx prisma migrate dev        # creates prisma/dev.db
 npm run db:seed               # demo people, profiles, chores, meals
 npm run dev                   # http://localhost:3000
+npx lefthook install          # git hooks: format, lint, commit-message check
 ```
+
+How the pieces fit together: [docs/architecture.md](docs/architecture.md).
 
 First load shows a pairing code. Open `/admin` (PIN from `ADMIN_PIN`, default
 `1234`), go to **Enheter**, pair the screen to a profile.
@@ -75,7 +78,7 @@ Run these before opening a PR — do not wait to be asked.
 | Any user-facing string | add the key to **both** `messages/sv.json` and `messages/en.json`        |
 | Unsure                 | `npm run lint && npm run typecheck && npm test && npm run build`         |
 
-`npm run lint` must be clean — zero warnings. If `npm run format` changes files,
+`npm run lint` must be clean — it runs with `--max-warnings 0`, in CI too. If `npm run format` changes files,
 include them in the same commit. Do not add `// eslint-disable` without a short
 reason comment.
 
@@ -132,6 +135,8 @@ Full rules are in [STANDARDS.md](STANDARDS.md). The essentials:
   both locale files (`sv` is default). CI fails on key drift.
 - **Styling** — use the design tokens in `app/globals.css` (`bg-surface`,
   `text-text-muted`, `border-border`, `accent`, …); no raw hex in `className`.
+- **Security** — follow [STANDARDS.md — Security guardrails](STANDARDS.md#security-guardrails).
+  A new endpoint is admin-only unless the PR argues otherwise.
 - **Keep it simple.** Prefer the smallest change that solves the issue. No new
   dependencies without discussion. Don't restructure modules or rename files
   unless the issue calls for it.
@@ -154,12 +159,14 @@ Vitest specs live in `tests/`. Run one file with `npx vitest run tests/dates.tes
 
 Keep these consistent with the code before opening a PR:
 
-| What changed                              | Where to update                   |
-| ----------------------------------------- | --------------------------------- |
-| New widget, API route, or `lib/` module   | `CLAUDE.md` — Layout section      |
-| New user-visible feature or scope change  | `ROADMAP.md` — mark done / adjust |
-| New deploy step, env var, or setup change | `README.md`                       |
-| New behaviour or architectural rule       | `CLAUDE.md` — Conventions section |
+| What changed                              | Where to update                      |
+| ----------------------------------------- | ------------------------------------ |
+| New widget, API route, or `lib/` module   | `CLAUDE.md` — Layout section         |
+| New user-visible feature or scope change  | `ROADMAP.md` — mark done / adjust    |
+| New deploy step, env var, or setup change | `README.md`                          |
+| New behaviour or architectural rule       | `CLAUDE.md` — Conventions section    |
+| New module, data flow or design decision  | `docs/architecture.md`               |
+| New or changed guardrail                  | `STANDARDS.md` — Security guardrails |
 
 ## Opening a pull request
 
@@ -173,13 +180,20 @@ the commit type.
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and PR:
+| Workflow      | What fails the PR                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`      | `verify`: Prisma validate, migration drift, format, lint (zero warnings), typecheck, tests, build · `image`: Dockerfile build |
+| `commits.yml` | a PR title or commit subject that is not a Conventional Commit                                                                |
+| `codeql.yml`  | a security finding in the TypeScript or in a workflow                                                                         |
 
-- `verify` — `npm ci`, `prisma generate`, migration-drift check,
-  `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`,
-  `npm run build`.
-- `image` — builds the Dockerfile; pushes `ghcr.io/dvalfrid/dagsverket` on
-  `main` / `v*` tags after `verify` passes.
+`ci.yml` also runs `npm audit --omit=dev` (report-only until
+[#9](https://github.com/dvalfrid/dagsverket/issues/9) is fixed) and pushes
+`ghcr.io/dvalfrid/dagsverket` on `main` / `v*` tags after `verify` passes.
+`audit.yml` re-checks dependencies weekly. Details:
+[STANDARDS.md — CI and local hooks](STANDARDS.md#ci-and-local-hooks).
+
+The local hooks (`lefthook.yml`) run the fast half before every commit; install
+them once with `npx lefthook install`.
 
 ## Releases
 
@@ -201,4 +215,4 @@ Docker image build. Version bump follows the commits: `fix`/`perf` → patch,
 | `prisma/`             | `schema.prisma`, `migrations/`, `seed.ts`                                                                                                      |
 | `tests/`              | Vitest unit specs                                                                                                                              |
 
-Deeper notes: [CLAUDE.md](CLAUDE.md).
+Deeper notes: [docs/architecture.md](docs/architecture.md) and [CLAUDE.md](CLAUDE.md).

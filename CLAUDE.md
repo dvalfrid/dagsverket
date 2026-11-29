@@ -6,7 +6,8 @@ Family dashboard. One backend on a NAS (Docker), many iPads, each device paired
 to a **profile** that decides which widgets it shows. See `README.md` for setup.
 
 **Before coding:** [`CONTRIBUTING.md`](CONTRIBUTING.md) (workflow + commit format)
-and [`STANDARDS.md`](STANDARDS.md) (code rules). Commits are
+and [`STANDARDS.md`](STANDARDS.md) (code rules, incl. **Security guardrails**);
+architecture and design decisions in [`docs/architecture.md`](docs/architecture.md). Commits are
 [Conventional Commits](https://www.conventionalcommits.org/) — Release Please
 parses them for `CHANGELOG.md` + version bump; always end with `Closes #N`. Full
 ceremony: the `/commit-workflow` skill.
@@ -37,4 +38,4 @@ ceremony: the `/commit-workflow` skill.
 ## Checks
 
 `npm run format:check` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
-(CI `verify` runs all of these + a Prisma migration-drift check; `image` builds/pushes the Docker image.)
+(CI `verify` runs all of these + Prisma validate/migration drift + report-only `npm audit`; `image` builds/pushes the Docker image; `commits.yml` checks Conventional Commits on PR title + commits; `codeql.yml` scans. Local hooks: `npx lefthook install`. Lint is `--max-warnings 0`.)

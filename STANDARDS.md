@@ -2,7 +2,8 @@
 
 Coding, formatting, and architectural rules for Dagsverket. All contributors and
 AI assistants follow these when writing, changing, or reviewing code. The goal is
-a predictable codebase that is easy to reason about.
+a predictable codebase that is easy to reason about. How the pieces fit
+together, and why, is in [docs/architecture.md](docs/architecture.md).
 
 ## Contents
 
@@ -14,7 +15,10 @@ a predictable codebase that is easy to reason about.
 - [Dates and recurrence](#dates-and-recurrence)
 - [Internationalisation](#internationalisation)
 - [Styling (Tailwind v4)](#styling-tailwind-v4)
+- [Security guardrails](#security-guardrails)
 - [Tests](#tests)
+- [Dependencies](#dependencies)
+- [CI and local hooks](#ci-and-local-hooks)
 - [AI-generated code](#ai-generated-code)
 
 ---
@@ -25,7 +29,7 @@ a predictable codebase that is easy to reason about.
 | ---------------------- | ----------------------- |
 | Format (write)         | `npm run format`        |
 | Check formatting (CI)  | `npm run format:check`  |
-| Lint                   | `npm run lint`          |
+| Lint (zero warnings)   | `npm run lint`          |
 | Lint with auto-fix     | `npm run lint -- --fix` |
 | Type-check             | `npm run typecheck`     |
 | Unit tests             | `npm test`              |
@@ -168,12 +172,118 @@ Every `app/api/**/route.ts` handler:
 
 ---
 
+## Security guardrails
+
+Dagsverket runs on a home network and holds a family's calendar, names and
+routines. These rules keep it that way; a change that weakens one needs its own
+issue and an explicit decision, and the PR must say so.
+
+### Who may do what
+
+| Action                                                                                           | Who                           |
+| ------------------------------------------------------------------------------------------------ | ----------------------------- |
+| Read dashboard data (calendar, people, chores, meals, shopping, feed list)                       | anyone who reaches the server |
+| Add/edit/check/remove shopping items, clear checked, tick a chore, send a meal to the list       | anyone who reaches the server |
+| Create, change or delete people, profiles, devices, chores, meals, feeds; pair devices; settings | admin (PIN session)           |
+
+- **Open is a short list, on purpose.** The open writes are the ones a kid's
+  screen needs and that are cheap to undo. A new open endpoint is a design
+  decision: call it out in the PR. Anything else is `handler(fn, { admin: true })`.
+- **Reads are open to the network.** Anyone on the LAN can read the family's
+  data. Never expose port 3000 to the internet; remote access goes through a VPN
+  or an authenticating reverse proxy. README says so, and it stays that way.
+- **No admin from a profile type.** A device's profile (`admin` / `family` /
+  `child`) decides what it shows, never what it may change. Only the PIN session
+  grants admin.
+
+### Secrets
+
+- `AUTH_SECRET` (≥16 characters; generate 64 hex) signs every cookie. It lives in
+  `.env` / the container environment, never in the repo, logs, the client bundle
+  or an error message. Changing it signs every device and admin out.
+- The admin PIN is stored only as a bcrypt hash. `ADMIN_PIN` is a first-start
+  bootstrap; the console changes the hash.
+- ICS share links grant read access to a calendar. They are admin-only to
+  read and write (`/api/calendar/feeds` is gated; `/feeds/list` returns no URLs)
+  and are never logged.
+- `.env`, `*.db` and `cookies.txt` stay ignored by git and Docker. CI uses
+  placeholder values only.
+
+### Cookies
+
+- Values are HMAC-signed (`lib/signing.ts`) and compared in constant time.
+  Never trust a cookie value that has not gone through `unsign()`.
+- `httpOnly`, `sameSite=lax`, `Secure` when the request is HTTPS. Do not make
+  them readable from JavaScript.
+
+### Untrusted input
+
+- Every request body goes through Zod (`readJson`); ids in the path are looked
+  up, never interpolated into queries (Prisma only — no raw SQL).
+- ICS content and event text are data: rendered as text by React, never as
+  HTML (`dangerouslySetInnerHTML` is not used and needs a review if it ever is).
+- Outbound requests are limited to the ICS sync, to URLs an admin entered.
+
+### Errors and logs
+
+- Clients get stable error codes (`bad("wrong-pin", 401)`), never stack traces
+  or SQL. Details go to the server log via `handler()`.
+- Logs carry no PINs, secrets, cookie values or feed URLs.
+
+### Known gaps
+
+Tracked, not yet fixed — do not build on the assumption they are:
+[#10](https://github.com/dvalfrid/dagsverket/issues/10) ICS fetch has no timeout,
+size cap or scheme allow-list;
+[#11](https://github.com/dvalfrid/dagsverket/issues/11) admin PIN attempts are
+not rate-limited;
+[#9](https://github.com/dvalfrid/dagsverket/issues/9) open `npm audit`
+advisories.
+
+---
+
 ## Tests
 
 - Pure logic in `lib/` gets a Vitest spec in `tests/` (`*.test.ts`, node env).
 - Extract testable logic out of components (see `lib/calendarLayout.ts`) rather
   than reaching for a DOM testing setup.
 - A `fix` commit should add a test that fails before the fix.
+
+---
+
+## Dependencies
+
+- **No new dependency without approval** in an issue. Prefer what is already
+  here, then the platform (Web APIs, Node built-ins).
+- Runtime dependencies are pinned by `package-lock.json`; install with `npm ci`.
+  `next` is pinned to an exact version because its APIs change between minors.
+- **Prisma stays on 6.x** (see `CLAUDE.md`). Major upgrades of Next, React,
+  Prisma or Node are their own issue and PR — Dependabot only proposes minor and
+  patch updates.
+- `npm audit --omit=dev` (what ships in the image) is checked in CI and weekly
+  (`.github/workflows/audit.yml`), together with `npm audit signatures`.
+- Licences must be MIT-compatible (MIT, ISC, BSD, Apache-2.0). No copyleft in
+  runtime dependencies.
+
+---
+
+## CI and local hooks
+
+| Workflow         | Runs on                   | What it guards                                                                                                         |
+| ---------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`         | push to `main`, tags, PRs | `verify`: Prisma validate + migration drift, format, lint, typecheck, tests, build, audit · `image`: Docker build/push |
+| `commits.yml`    | PRs (incl. title edits)   | PR title and every commit subject are Conventional Commits                                                             |
+| `codeql.yml`     | push, PRs, weekly         | static security analysis of the TypeScript and of the workflows                                                        |
+| `audit.yml`      | weekly                    | new advisories against an unchanged lock file; package signatures                                                      |
+| `release-please` | push to `main`            | release PR, tag, `CHANGELOG.md`                                                                                        |
+
+- Actions are **pinned to a commit SHA** with the tag in a comment; Dependabot
+  updates them. Workflows default to `permissions: contents: read`.
+- `lefthook.yml` runs the fast half locally — Prettier and ESLint on staged
+  files, i18n parity and migration drift when those files change, and the
+  commit-message check. Install once with `npx lefthook install`.
+- `scripts/check-commit-msg.ts` is the one definition of a valid subject, used
+  by both the hook and CI.
 
 ---
 
