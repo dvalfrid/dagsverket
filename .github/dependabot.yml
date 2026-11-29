@@ -1,0 +1,47 @@
+# Keeps the SHA-pinned actions, the npm packages and the Docker base image
+# current, weekly, one grouped PR per ecosystem. Commit subjects follow the repo
+# format (`build(deps): …`), which Release Please leaves out of the changelog.
+#
+# Only updates that should be safe to merge on a green CI: no major versions.
+# Bigger updates (Next, Prisma, React, Node) are done on purpose, as their own
+# issue — see CLAUDE.md for why Prisma stays on 6.x.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: build
+      include: scope
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: build
+      include: scope

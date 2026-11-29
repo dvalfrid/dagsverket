@@ -1,0 +1,41 @@
+name: Feature request
+description: Something the dashboard or admin console should be able to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What should be possible
+      description: The user-visible change, e.g. "the meals widget shows next week".
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard / widgets
+        - Admin console
+        - Pairing / devices
+        - Calendar sync
+        - Deployment (Docker / NAS)
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: access
+    attributes:
+      label: Who can do it
+      description: See STANDARDS.md — Security guardrails. Open (no-login) endpoints get extra scrutiny.
+      options:
+        - Admin only
+        - Any paired device (open, like shopping and chore toggles)
+        - Not sure
+    validations:
+      required: true
