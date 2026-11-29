@@ -74,6 +74,9 @@ Vill du hellre bygga själv från en klon: `docker compose up -d --build`.
 - Data ligger i den namngivna volymen `dagsverket-data` (`/data/dagsverket.db`).
 - Containern kör `prisma migrate deploy` och en idempotent seed vid varje start.
 - Nå dashboarden på `http://<nas-ip>:3000`.
+- **Exponera inte port 3000 mot internet.** Alla på nätverket kan läsa
+  familjens data; fjärråtkomst går via VPN eller en reverse proxy med inloggning.
+  Se [STANDARDS.md — Security guardrails](STANDARDS.md#security-guardrails).
 - Bygger bara för `linux/amd64` (de flesta NAS-Docker-värdar). ARM-NAS: se kommentaren i `.github/workflows/ci.yml`.
 
 Byt admin-PIN i **Admin → Inställningar** efter första inloggningen.
@@ -91,16 +94,19 @@ Flödena är skrivskyddade i v1 – händelser skapas i Proton, inte här.
 
 - **Person** – namn, färg, emoji. Sysslor kopplas till personer.
 - **Profil** – en uppsättning widgets (typ, storlek, ordning) + tema + språk +
-  ev. kopplad person. Typ `child` ger en läsvänlig barnvy; `admin`/`family` når
-  hela adminkonsolen.
+  ev. kopplad person. Typ `child` ger en läsvänlig barnvy; `admin`/`family` visar
+  en länk till adminkonsolen (PIN krävs alltid).
 - **Enhet** – en iPad. Identifieras med en signerad cookie och paras mot en
-  profil i adminkonsolen. Byt profil på en enhet när som helst – skärmen laddar
-  om sig själv via SSE.
+  profil i adminkonsolen. Byt profil på en enhet när som helst – skärmen byter
+  layout själv inom en minut.
 
 Widgets per profil redigeras under **Admin → Profiler** (kryssa i, dra för att
 ordna, välj storlek).
 
 ## Projektstruktur
+
+Hur delarna hänger ihop, och varför: [docs/architecture.md](docs/architecture.md).
+Kodregler: [STANDARDS.md](STANDARDS.md). Arbetsflöde: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```
 app/[locale]/            dashboard, /pair, /admin/*
@@ -117,6 +123,6 @@ messages/{sv,en}.json     översättningar
 | Variabel       | Beskrivning                                                                |
 | -------------- | -------------------------------------------------------------------------- |
 | `DATABASE_URL` | SQLite-sökväg. Lokalt `file:./dev.db`, i Docker `file:/data/dagsverket.db` |
-| `AUTH_SECRET`  | ≥32 tecken. Signerar cookies. **Krävs.**                                   |
+| `AUTH_SECRET`  | ≥16 tecken (generera 64 hex). Signerar cookies. **Krävs.**                 |
 | `ADMIN_PIN`    | Sätts som PIN vid första start (hashas sedan i databasen)                  |
 | `TZ`           | Tidszon, t.ex. `Europe/Stockholm`                                          |
