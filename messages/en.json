@@ -44,7 +44,9 @@
     "modeWeek": "Week"
   },
   "widget": {
-    "clock": { "title": "Clock" },
+    "clock": {
+      "title": "Clock"
+    },
     "calendar": {
       "title": "Calendar",
       "empty": "No events",
@@ -81,7 +83,7 @@
     "title": "Admin",
     "backToDashboard": "To the dashboard",
     "saved": "Saved",
-    "confirmDelete": "Really delete?",
+    "confirmDelete": "Really delete? This can't be undone.",
     "nav": {
       "overview": "Overview",
       "people": "People",
@@ -102,30 +104,44 @@
     },
     "people": {
       "title": "People",
-      "add": "New person",
+      "add": "Add",
       "name": "Name",
       "color": "Color",
       "emoji": "Symbol",
-      "isChild": "Child"
+      "isChild": "Child",
+      "intro": "The family members. Name, color and symbol appear next to chores and calendars on the screens.",
+      "empty": "No people yet. Add the first one below.",
+      "newTitle": "Add a person",
+      "emojiHint": "An emoji, e.g. 🦊",
+      "namePlaceholder": "E.g. Anna"
     },
     "devices": {
       "title": "Devices",
-      "pending": "Waiting to pair",
-      "paired": "Paired devices",
+      "pending": "New screens waiting",
+      "paired": "Connected screens",
       "enterCode": "Enter pairing code",
       "assignProfile": "Choose profile",
       "rename": "Rename",
-      "lastSeen": "Last seen",
+      "lastSeen": "Last active",
       "never": "never",
-      "approve": "Pair",
-      "clearPending": "Clear waiting"
+      "approve": "Connect",
+      "clearPending": "Clear list",
+      "intro": "The screens (usually iPads) that show Dagsverket. Each screen shows one profile, which you choose here.",
+      "pendingHint": "Check that the code matches the one on the screen, give the screen a name, choose a profile and tap Connect.",
+      "pendingEmpty": "No screens waiting. Open Dagsverket's address in the browser on a new iPad and it will show up here with a code.",
+      "pairedEmpty": "No screens connected yet.",
+      "code": "Code",
+      "name": "Screen name",
+      "namePlaceholder": "E.g. Kitchen",
+      "profile": "Shows profile",
+      "noProfiles": "Create a profile first, so the screen has something to show."
     },
     "profiles": {
       "title": "Profiles",
-      "add": "New profile",
+      "add": "Add",
       "name": "Name",
       "type": "Type",
-      "typeAdmin": "Admin",
+      "typeAdmin": "Parent",
       "typeFamily": "Family",
       "typeChild": "Child",
       "locale": "Language",
@@ -134,8 +150,8 @@
       "themeDark": "Dark",
       "themeLight": "Light",
       "person": "Linked person",
-      "widgets": "Widgets",
-      "widgetsHint": "Add widgets below and drag the handle to reorder. Order controls placement on screen.",
+      "widgets": "Tiles on the screen",
+      "widgetsHint": "Add tiles with the buttons below. Drag the ⋮⋮ handle to reorder – the order decides where the tiles go on the screen.",
       "opt": {
         "size": "Size",
         "days": "Days ahead",
@@ -156,49 +172,124 @@
       "calViewDay": "Day (timetable)",
       "help": {
         "clock": "Large clock with today's date. Turn on the week number if you want it on the wall.",
-        "calendar": "Events from your calendar feeds. ‘View’: Agenda lists upcoming events (‘Days ahead’ 1–90 sets the horizon; if nothing falls in it, the next events still show). Week shows Mon–Sun as a timetable between ‘From hour’ and ‘To hour’ — best at size L or XL. ‘Calendars’: tick which feeds this profile may see (all if none ticked). On screen you can then toggle each calendar with the buttons at the top of the widget — the choice is remembered per iPad.",
+        "calendar": "Events from the calendars. ‘View’: Agenda lists upcoming events (‘Days ahead’ sets how far). Week shows Mon–Sun as a timetable between ‘From hour’ and ‘To hour’, and Day shows one day with a column per person – both work best at size Large or Extra large. ‘Calendars’: tick which calendars this profile may see. On screen you can then turn each calendar on and off with the buttons at the top of the tile.",
         "chores": "Chores to check off. ‘Which chores’: everyone, or only the person this profile is linked to (good for kids' own screens). ‘View’: today's list or a whole-week grid.",
         "shopping": "Shared shopping list. Every paired screen can add items and check them off — changes appear on the other screens instantly.",
         "meals": "Planned dinners. ‘Days ahead’ (1–21) sets how many days are listed, starting today."
-      }
+      },
+      "intro": "A profile decides which tiles a screen shows and in what order. Several screens can share one profile.",
+      "newTitle": "Add a profile",
+      "namePlaceholder": "E.g. Kitchen",
+      "settings": "Settings",
+      "typeHint": "Child profiles show no link to admin.",
+      "personHint": "Used when a tile should show only one person's things.",
+      "noPerson": "None",
+      "addWidget": "Add tile",
+      "noWidgets": "No tiles yet – add one below.",
+      "unsaved": "You changed the tiles. Tap Save to show the changes on the screens.",
+      "drag": "Drag to move",
+      "removeWidget": "Remove the {name} tile",
+      "sizes": {
+        "sm": "Small",
+        "md": "Medium",
+        "lg": "Large",
+        "xl": "Extra large"
+      },
+      "empty": "No profiles yet. Add the first one below."
     },
     "chores": {
       "title": "Chores",
-      "add": "New chore",
+      "add": "Add",
       "choreTitle": "What to do",
       "person": "Assigned to",
       "recurrence": "Repeat",
       "recurrenceDaily": "Every day",
       "recurrenceWeekdays": "Weekdays",
-      "recurrenceWeekly": "Certain weekdays",
+      "recurrenceWeekly": "Chosen weekdays",
       "recurrenceCustom": "Custom schedule",
       "weekdays": "Weekdays",
-      "active": "Active"
+      "active": "Shown",
+      "intro": "Chores shown on the screens and checked off there. Choose who is responsible and which days the chore applies.",
+      "empty": "No chores yet. Add the first one below.",
+      "newTitle": "Add a chore",
+      "titlePlaceholder": "E.g. Set the table",
+      "anyone": "Anyone",
+      "days": "Which days",
+      "pickDays": "Pick at least one day.",
+      "activeHint": "Untick to pause the chore without deleting it."
     },
     "calendar": {
-      "title": "Calendar feeds",
-      "add": "New feed",
+      "title": "Calendars",
+      "add": "Add",
       "feedName": "Name",
-      "url": "ICS link",
+      "url": "Calendar link (.ics)",
       "color": "Color",
-      "enabled": "Enabled",
-      "syncNow": "Sync now",
-      "lastSynced": "Last synced",
-      "protonHint": "In Proton Calendar: share the calendar and copy the link ending in .ics."
+      "enabled": "Shown on the screens",
+      "syncNow": "Fetch now",
+      "lastSynced": "Last fetched",
+      "protonHint": "In Proton Calendar: share the calendar and copy the link ending in .ics.",
+      "intro": "Calendars shown on the screens. They are fetched automatically every hour.",
+      "howTo": "In Proton Calendar: open the calendar's settings, choose Share → Share with link and copy the link. It ends in .ics.",
+      "empty": "No calendars yet. Add the first one below.",
+      "newTitle": "Add a calendar",
+      "namePlaceholder": "E.g. Anna",
+      "neverSynced": "Not fetched yet",
+      "syncError": "Couldn't be fetched: {message}"
     },
     "meals": {
       "title": "Dinner planning",
       "date": "Date",
       "slot": "Meal",
-      "meal": "Dish",
-      "recipeUrl": "Recipe (link)"
+      "meal": "What's for dinner?",
+      "recipeUrl": "Recipe (link)",
+      "intro": "Plan the week's dinners. They show on the screens and are saved when you leave the field. Clear the field to remove a dinner.",
+      "notes": "Ingredients, one per line – they can be put on the shopping list with one tap on the screen.",
+      "prevWeek": "Previous week",
+      "nextWeek": "Next week",
+      "thisWeek": "This week"
     },
     "settings": {
       "title": "Settings",
       "changePin": "Change PIN",
       "newPin": "New PIN",
       "timezone": "Timezone",
-      "defaultLocale": "Default language"
+      "defaultLocale": "Default language",
+      "intro": "Shared settings for all screens.",
+      "timezoneHint": "E.g. Europe/Stockholm. Decides what counts as “today”.",
+      "defaultLocaleHint": "The language on screens whose profile hasn't chosen one.",
+      "pinHint": "4–10 digits. It's the code you sign in here with.",
+      "pinChanged": "The PIN has been changed.",
+      "security": "Sign-in"
+    },
+    "confirmDeleteNamed": "Delete “{name}”? This can't be undone.",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "saveFailed": "Couldn't save: {message}",
+    "menu": "Menu",
+    "autosave": "Changes are saved automatically.",
+    "overview": {
+      "intro": "This is where you decide what the family's screens show. First time here: go through the steps below in order.",
+      "gettingStarted": "Get started",
+      "done": "Done",
+      "pendingBanner": "{n, plural, one {A new screen is} other {# new screens are}} waiting to be connected – tap here",
+      "steps": {
+        "people": {
+          "title": "Add the family",
+          "text": "Name, color and symbol for each person."
+        },
+        "calendar": {
+          "title": "Add calendars",
+          "text": "Paste a calendar link, for example from Proton Calendar."
+        },
+        "profiles": {
+          "title": "Decide what the screens show",
+          "text": "A profile is a set of tiles – for example one for the kitchen and one per child."
+        },
+        "devices": {
+          "title": "Connect the screens",
+          "text": "Open Dagsverket on each iPad and approve it here."
+        }
+      }
     }
   },
   "weekday": {

@@ -3,8 +3,16 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useLiveData, apiFetch } from "@/lib/useLiveData";
-import { Button, Field, inputClass } from "@/components/ui";
-import { PageTitle, ListCard, ListRow, DeleteButton } from "@/components/admin/parts";
+import { Field, inputClass, cn } from "@/components/ui";
+import {
+  PageTitle,
+  ListCard,
+  ListRow,
+  EmptyRow,
+  AddForm,
+  Check,
+  DeleteButton,
+} from "@/components/admin/parts";
 
 interface Person {
   id: string;
@@ -20,31 +28,37 @@ interface Chore {
   active: boolean;
 }
 
-const RECURRENCES = ["daily", "weekdays", "weekly", "custom"] as const;
+// "custom" behaves exactly like "weekly" (chosen weekdays), so the form only
+// offers three choices and shows a stored "custom" as "weekly".
+const RECURRENCES = ["daily", "weekdays", "weekly"] as const;
+type ShownRecurrence = (typeof RECURRENCES)[number];
+const shown = (r: Chore["recurrence"]): ShownRecurrence => (r === "custom" ? "weekly" : r);
+
 const DAY_BITS = [
-  ["monShort", 1],
-  ["tueShort", 2],
-  ["wedShort", 4],
-  ["thuShort", 8],
-  ["friShort", 16],
-  ["satShort", 32],
-  ["sunShort", 64],
+  ["mon", 1],
+  ["tue", 2],
+  ["wed", 4],
+  ["thu", 8],
+  ["fri", 16],
+  ["sat", 32],
+  ["sun", 64],
 ] as const;
 
 export default function ChoresAdmin() {
   const t = useTranslations("admin.chores");
-  const tw = useTranslations("weekday");
+  const ta = useTranslations("admin");
   const { data, mutate } = useLiveData<{ chores: Chore[] }>("/api/chores?all=1");
   const { data: people } = useLiveData<Person[]>("/api/people");
 
   const [title, setTitle] = useState("");
   const [personId, setPersonId] = useState("");
-  const [recurrence, setRecurrence] = useState<(typeof RECURRENCES)[number]>("weekly");
+  const [recurrence, setRecurrence] = useState<ShownRecurrence>("daily");
   const [mask, setMask] = useState(0);
+  const needsDays = recurrence === "weekly";
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return;
+    if (!title.trim() || (needsDays && !mask)) return;
     await apiFetch("/api/chores", {
       json: { title, personId: personId || null, recurrence, weekdaysMask: mask },
     });
@@ -56,134 +70,151 @@ export default function ChoresAdmin() {
     await apiFetch(`/api/chores/${id}`, { method: "PATCH", json: body });
     mutate();
   }
-  const maskNeeded = recurrence === "weekly" || recurrence === "custom";
+
+  const personSelect = (value: string, onChange: (v: string) => void) => (
+    <select value={value} onChange={(e) => onChange(e.target.value)} className={inputClass()}>
+      <option value="">{t("anyone")}</option>
+      {(people ?? []).map((p) => (
+        <option key={p.id} value={p.id}>
+          {p.avatarEmoji} {p.name}
+        </option>
+      ))}
+    </select>
+  );
+  const recurrenceSelect = (value: ShownRecurrence, onChange: (v: ShownRecurrence) => void) => (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value as ShownRecurrence)}
+      className={inputClass()}
+    >
+      {RECURRENCES.map((r) => (
+        <option key={r} value={r}>
+          {t(`recurrence${r[0].toUpperCase()}${r.slice(1)}`)}
+        </option>
+      ))}
+    </select>
+  );
 
   return (
     <>
-      <PageTitle>{t("title")}</PageTitle>
+      <PageTitle intro={`${t("intro")} ${ta("autosave")}`}>{t("title")}</PageTitle>
 
       <ListCard>
+        {data && data.chores.length === 0 ? <EmptyRow>{t("empty")}</EmptyRow> : null}
         {(data?.chores ?? []).map((c) => (
-          <ListRow key={c.id} className="flex-wrap">
-            <input
-              defaultValue={c.title}
-              onBlur={(e) => e.target.value !== c.title && patch(c.id, { title: e.target.value })}
-              className={inputClass("min-w-40 flex-1")}
-            />
-            <select
-              value={c.personId ?? ""}
-              onChange={(e) => patch(c.id, { personId: e.target.value || null })}
-              className={inputClass("w-40")}
-            >
-              <option value="">–</option>
-              {(people ?? []).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.avatarEmoji} {p.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={c.recurrence}
-              onChange={(e) => patch(c.id, { recurrence: e.target.value as Chore["recurrence"] })}
-              className={inputClass("w-40")}
-            >
-              {RECURRENCES.map((r) => (
-                <option key={r} value={r}>
-                  {t(`recurrence${r[0].toUpperCase()}${r.slice(1)}`)}
-                </option>
-              ))}
-            </select>
-            {c.recurrence === "weekly" || c.recurrence === "custom" ? (
-              <div className="flex gap-1">
-                {DAY_BITS.map(([label, bit]) => (
-                  <button
-                    key={bit}
-                    onClick={() => patch(c.id, { weekdaysMask: c.weekdaysMask ^ bit })}
-                    className={`h-8 w-8 rounded-lg border text-xs ${
-                      c.weekdaysMask & bit
-                        ? "border-accent bg-accent-soft text-accent"
-                        : "border-border text-text-subtle"
-                    }`}
-                  >
-                    {tw(label).slice(0, 1)}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-            <label className="flex items-center gap-1.5 text-xs text-text-muted">
+          <ListRow key={c.id} className={cn("items-end py-4", !c.active && "opacity-60")}>
+            <Field label={t("choreTitle")} className="w-full">
               <input
-                type="checkbox"
-                checked={c.active}
-                onChange={(e) => patch(c.id, { active: e.target.checked })}
+                defaultValue={c.title}
+                onBlur={(e) =>
+                  e.target.value.trim() &&
+                  e.target.value !== c.title &&
+                  patch(c.id, { title: e.target.value })
+                }
+                className={inputClass("font-medium")}
               />
-              {t("active")}
-            </label>
-            <DeleteButton
-              onConfirm={() =>
-                apiFetch(`/api/chores/${c.id}`, { method: "DELETE" }).then(() => mutate())
-              }
-            />
+            </Field>
+            <Field label={t("person")} className="flex-1 basis-40">
+              {personSelect(c.personId ?? "", (v) => patch(c.id, { personId: v || null }))}
+            </Field>
+            <Field label={t("recurrence")} className="flex-1 basis-40">
+              {recurrenceSelect(shown(c.recurrence), (recurrence) => patch(c.id, { recurrence }))}
+            </Field>
+            {shown(c.recurrence) === "weekly" ? (
+              <DayPicker
+                mask={c.weekdaysMask}
+                onToggle={(bit) => patch(c.id, { weekdaysMask: c.weekdaysMask ^ bit })}
+                hint={c.weekdaysMask ? undefined : t("pickDays")}
+              />
+            ) : null}
+            <div className="flex w-full items-center justify-between gap-2">
+              <Check
+                checked={c.active}
+                onChange={(active) => patch(c.id, { active })}
+                label={t("active")}
+                title={t("activeHint")}
+              />
+              <DeleteButton
+                name={c.title}
+                onConfirm={() =>
+                  apiFetch(`/api/chores/${c.id}`, { method: "DELETE" }).then(() => mutate())
+                }
+              />
+            </div>
           </ListRow>
         ))}
       </ListCard>
 
-      <form onSubmit={add} className="card mt-4 flex flex-wrap items-end gap-3 p-4">
-        <Field label={t("choreTitle")}>
+      <AddForm
+        title={t("newTitle")}
+        submitLabel={t("add")}
+        disabled={!title.trim() || (needsDays && !mask)}
+        onSubmit={add}
+      >
+        <Field label={t("choreTitle")} className="w-full">
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className={inputClass("min-w-44")}
+            placeholder={t("titlePlaceholder")}
+            className={inputClass()}
           />
         </Field>
-        <Field label={t("person")}>
-          <select
-            value={personId}
-            onChange={(e) => setPersonId(e.target.value)}
-            className={inputClass("w-40")}
-          >
-            <option value="">–</option>
-            {(people ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.avatarEmoji} {p.name}
-              </option>
-            ))}
-          </select>
+        <Field label={t("person")} className="flex-1 basis-40">
+          {personSelect(personId, setPersonId)}
         </Field>
-        <Field label={t("recurrence")}>
-          <select
-            value={recurrence}
-            onChange={(e) => setRecurrence(e.target.value as typeof recurrence)}
-            className={inputClass("w-40")}
-          >
-            {RECURRENCES.map((r) => (
-              <option key={r} value={r}>
-                {t(`recurrence${r[0].toUpperCase()}${r.slice(1)}`)}
-              </option>
-            ))}
-          </select>
+        <Field label={t("recurrence")} className="flex-1 basis-40">
+          {recurrenceSelect(recurrence, setRecurrence)}
         </Field>
-        {maskNeeded ? (
-          <div className="flex gap-1 pb-1">
-            {DAY_BITS.map(([label, bit]) => (
-              <button
-                type="button"
-                key={bit}
-                onClick={() => setMask(mask ^ bit)}
-                className={`h-9 w-9 rounded-lg border text-xs ${
-                  mask & bit
-                    ? "border-accent bg-accent-soft text-accent"
-                    : "border-border text-text-subtle"
-                }`}
-              >
-                {tw(label).slice(0, 1)}
-              </button>
-            ))}
-          </div>
+        {needsDays ? (
+          <DayPicker
+            mask={mask}
+            onToggle={(bit) => setMask(mask ^ bit)}
+            hint={mask ? undefined : t("pickDays")}
+          />
         ) : null}
-        <Button type="submit" variant="primary">
-          {t("add")}
-        </Button>
-      </form>
+      </AddForm>
     </>
+  );
+}
+
+/** Mon–Sun toggles; each is a full short name so nobody has to guess "T" or "S". */
+function DayPicker({
+  mask,
+  onToggle,
+  hint,
+}: {
+  mask: number;
+  onToggle: (bit: number) => void;
+  hint?: string;
+}) {
+  const t = useTranslations("admin.chores");
+  const tw = useTranslations("weekday");
+  return (
+    <fieldset className="flex w-full flex-col gap-1.5 text-sm">
+      <legend className="mb-1.5 font-medium text-text-muted">{t("days")}</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {DAY_BITS.map(([day, bit]) => {
+          const on = (mask & bit) !== 0;
+          return (
+            <button
+              type="button"
+              key={bit}
+              onClick={() => onToggle(bit)}
+              aria-pressed={on}
+              aria-label={tw(day)}
+              className={cn(
+                "h-9 min-w-12 rounded-lg border px-2 text-sm transition-colors",
+                on
+                  ? "border-accent bg-accent-soft font-medium text-accent"
+                  : "border-border text-text-subtle hover:bg-surface-hover",
+              )}
+            >
+              {tw(`${day}Short`)}
+            </button>
+          );
+        })}
+      </div>
+      {hint ? <span className="text-xs text-warning">{hint}</span> : null}
+    </fieldset>
   );
 }

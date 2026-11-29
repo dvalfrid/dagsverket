@@ -44,7 +44,9 @@
     "modeWeek": "Vecka"
   },
   "widget": {
-    "clock": { "title": "Klocka" },
+    "clock": {
+      "title": "Klocka"
+    },
     "calendar": {
       "title": "Kalender",
       "empty": "Inga händelser",
@@ -81,7 +83,7 @@
     "title": "Admin",
     "backToDashboard": "Till dashboarden",
     "saved": "Sparat",
-    "confirmDelete": "Ta bort på riktigt?",
+    "confirmDelete": "Ta bort på riktigt? Det går inte att ångra.",
     "nav": {
       "overview": "Översikt",
       "people": "Personer",
@@ -102,30 +104,44 @@
     },
     "people": {
       "title": "Personer",
-      "add": "Ny person",
+      "add": "Lägg till",
       "name": "Namn",
       "color": "Färg",
       "emoji": "Symbol",
-      "isChild": "Barn"
+      "isChild": "Barn",
+      "intro": "Familjens medlemmar. Namn, färg och symbol visas vid sysslor och kalendrar på skärmarna.",
+      "empty": "Inga personer än. Lägg till den första nedan.",
+      "newTitle": "Lägg till en person",
+      "emojiHint": "En emoji, t.ex. 🦊",
+      "namePlaceholder": "T.ex. Anna"
     },
     "devices": {
       "title": "Enheter",
-      "pending": "Väntar på parning",
-      "paired": "Parade enheter",
+      "pending": "Nya skärmar som väntar",
+      "paired": "Kopplade skärmar",
       "enterCode": "Ange parningskod",
       "assignProfile": "Välj profil",
       "rename": "Byt namn",
-      "lastSeen": "Senast sedd",
+      "lastSeen": "Senast aktiv",
       "never": "aldrig",
-      "approve": "Para",
-      "clearPending": "Rensa väntande"
+      "approve": "Koppla",
+      "clearPending": "Rensa listan",
+      "intro": "Skärmarna (oftast iPads) som visar Dagsverket. Varje skärm visar en profil, som du väljer här.",
+      "pendingHint": "Kontrollera att koden är samma som på skärmen, ge skärmen ett namn, välj profil och tryck Koppla.",
+      "pendingEmpty": "Inga skärmar väntar. Öppna Dagsverkets adress i webbläsaren på en ny iPad, så dyker den upp här med en kod.",
+      "pairedEmpty": "Inga skärmar är kopplade än.",
+      "code": "Kod",
+      "name": "Namn på skärmen",
+      "namePlaceholder": "T.ex. Köket",
+      "profile": "Visar profil",
+      "noProfiles": "Skapa en profil först, så att skärmen har något att visa."
     },
     "profiles": {
       "title": "Profiler",
-      "add": "Ny profil",
+      "add": "Lägg till",
       "name": "Namn",
       "type": "Typ",
-      "typeAdmin": "Admin",
+      "typeAdmin": "Förälder",
       "typeFamily": "Familj",
       "typeChild": "Barn",
       "locale": "Språk",
@@ -134,8 +150,8 @@
       "themeDark": "Mörkt",
       "themeLight": "Ljust",
       "person": "Kopplad person",
-      "widgets": "Widgets",
-      "widgetsHint": "Lägg till widgets nedan och dra i handtaget för att ändra ordning. Ordningen styr placeringen på skärmen.",
+      "widgets": "Rutor på skärmen",
+      "widgetsHint": "Lägg till rutor med knapparna nedan. Dra i handtaget ⋮⋮ för att ändra ordning – ordningen styr var rutorna hamnar på skärmen.",
       "opt": {
         "size": "Storlek",
         "days": "Dagar framåt",
@@ -156,49 +172,124 @@
       "calViewDay": "Dag (schema)",
       "help": {
         "clock": "Stor klocka med dagens datum. Slå på veckonummer om ni vill se v.nr på väggen.",
-        "calendar": "Kalenderhändelser från flödena. ‘Vy’: Agenda listar kommande händelser (‘Dagar framåt’ 1–90 styr hur långt fram; finns inget visas ändå nästa händelser). Vecka visar hela veckan mån–sön som ett tidsschema mellan ‘Från kl’ och ‘Till kl’ – funkar bäst i storlek L eller XL. ‘Kalendrar’: bocka i vilka flöden profilen får se (alla i om inget kryssas). På skärmen kan man sedan tända/släcka varje kalender med knapparna högst upp i widgeten – valet minns per iPad.",
+        "calendar": "Händelser från kalendrarna. ‘Vy’: Agenda listar kommande händelser (‘Dagar framåt’ styr hur långt fram). Vecka visar mån–sön som ett schema mellan ‘Från kl’ och ‘Till kl’, och Dag visar en dag med en kolumn per person – båda passar bäst i storlek Stor eller Extra stor. ‘Kalendrar’: bocka i vilka kalendrar profilen får se. På skärmen kan man sedan tända och släcka varje kalender med knapparna överst i rutan.",
         "chores": "Sysslor att bocka av. ‘Vilka sysslor’: alla i familjen, eller bara den person som profilen är kopplad till (bra för barnens egna skärmar). ‘Vy’: dagens lista eller ett rutnät för hela veckan.",
         "shopping": "Delad inköpslista. Alla parade skärmar kan lägga till varor och bocka av – ändringar syns direkt på övriga skärmar.",
         "meals": "Planerade middagar. ‘Dagar framåt’ (1–21) styr hur många dagar som listas, med start idag."
-      }
+      },
+      "intro": "En profil bestämmer vilka rutor en skärm visar och i vilken ordning. Flera skärmar kan dela samma profil.",
+      "newTitle": "Lägg till en profil",
+      "namePlaceholder": "T.ex. Köket",
+      "settings": "Inställningar",
+      "typeHint": "Barnprofiler visar ingen länk till admin.",
+      "personHint": "Används när en ruta bara ska visa en persons saker.",
+      "noPerson": "Ingen",
+      "addWidget": "Lägg till ruta",
+      "noWidgets": "Inga rutor än – lägg till en nedan.",
+      "unsaved": "Du har ändrat rutorna. Tryck Spara för att visa ändringarna på skärmarna.",
+      "drag": "Dra för att flytta",
+      "removeWidget": "Ta bort rutan {name}",
+      "sizes": {
+        "sm": "Liten",
+        "md": "Mellan",
+        "lg": "Stor",
+        "xl": "Extra stor"
+      },
+      "empty": "Inga profiler än. Lägg till den första nedan."
     },
     "chores": {
       "title": "Sysslor",
-      "add": "Ny syssla",
+      "add": "Lägg till",
       "choreTitle": "Vad ska göras",
       "person": "Ansvarig",
       "recurrence": "Upprepning",
       "recurrenceDaily": "Varje dag",
       "recurrenceWeekdays": "Vardagar",
-      "recurrenceWeekly": "Vissa veckodagar",
+      "recurrenceWeekly": "Valda veckodagar",
       "recurrenceCustom": "Eget schema",
       "weekdays": "Veckodagar",
-      "active": "Aktiv"
+      "active": "Visas",
+      "intro": "Sysslor som visas på skärmarna och bockas av där. Välj vem som ansvarar och vilka dagar sysslan gäller.",
+      "empty": "Inga sysslor än. Lägg till den första nedan.",
+      "newTitle": "Lägg till en syssla",
+      "titlePlaceholder": "T.ex. Duka bordet",
+      "anyone": "Vem som helst",
+      "days": "Vilka dagar",
+      "pickDays": "Välj minst en dag.",
+      "activeHint": "Avbocka för att pausa sysslan utan att ta bort den."
     },
     "calendar": {
-      "title": "Kalenderflöden",
-      "add": "Nytt flöde",
+      "title": "Kalendrar",
+      "add": "Lägg till",
       "feedName": "Namn",
-      "url": "ICS-länk",
+      "url": "Kalenderlänk (.ics)",
       "color": "Färg",
-      "enabled": "Aktivt",
-      "syncNow": "Synka nu",
-      "lastSynced": "Senast synkad",
-      "protonHint": "I Proton Calendar: dela kalendern och kopiera länken som slutar på .ics."
+      "enabled": "Visas på skärmarna",
+      "syncNow": "Hämta nu",
+      "lastSynced": "Senast hämtad",
+      "protonHint": "I Proton Calendar: dela kalendern och kopiera länken som slutar på .ics.",
+      "intro": "Kalendrar som visas på skärmarna. De hämtas automatiskt varje timme.",
+      "howTo": "I Proton Calendar: öppna kalenderns inställningar, välj Dela → Dela med länk och kopiera länken. Den slutar på .ics.",
+      "empty": "Inga kalendrar än. Lägg till den första nedan.",
+      "newTitle": "Lägg till en kalender",
+      "namePlaceholder": "T.ex. Anna",
+      "neverSynced": "Inte hämtad än",
+      "syncError": "Kunde inte hämtas: {message}"
     },
     "meals": {
       "title": "Middagsplanering",
       "date": "Datum",
       "slot": "Måltid",
-      "meal": "Rätt",
-      "recipeUrl": "Recept (länk)"
+      "meal": "Vad blir det till middag?",
+      "recipeUrl": "Recept (länk)",
+      "intro": "Planera veckans middagar. De visas på skärmarna och sparas när du lämnar fältet. Töm fältet för att ta bort en middag.",
+      "notes": "Ingredienser, en per rad – de kan läggas på inköpslistan med ett tryck på skärmen.",
+      "prevWeek": "Föregående vecka",
+      "nextWeek": "Nästa vecka",
+      "thisWeek": "Denna vecka"
     },
     "settings": {
       "title": "Inställningar",
       "changePin": "Byt PIN-kod",
       "newPin": "Ny PIN-kod",
       "timezone": "Tidszon",
-      "defaultLocale": "Standardspråk"
+      "defaultLocale": "Standardspråk",
+      "intro": "Gemensamma inställningar för alla skärmar.",
+      "timezoneHint": "T.ex. Europe/Stockholm. Styr vad som räknas som ”idag”.",
+      "defaultLocaleHint": "Språket på skärmar vars profil inte har valt ett eget.",
+      "pinHint": "4–10 siffror. Det är koden du loggar in här med.",
+      "pinChanged": "PIN-koden är bytt.",
+      "security": "Inloggning"
+    },
+    "confirmDeleteNamed": "Ta bort ”{name}”? Det går inte att ångra.",
+    "delete": "Ta bort",
+    "deleteNamed": "Ta bort {name}",
+    "saveFailed": "Kunde inte spara: {message}",
+    "menu": "Meny",
+    "autosave": "Ändringar sparas automatiskt.",
+    "overview": {
+      "intro": "Här bestämmer du vad familjens skärmar visar. Första gången: gå igenom stegen nedan i tur och ordning.",
+      "gettingStarted": "Kom igång",
+      "done": "Klart",
+      "pendingBanner": "{n, plural, one {En ny skärm väntar} other {# nya skärmar väntar}} på att kopplas – tryck här",
+      "steps": {
+        "people": {
+          "title": "Lägg till familjen",
+          "text": "Namn, färg och symbol för varje person."
+        },
+        "calendar": {
+          "title": "Lägg till kalendrar",
+          "text": "Klistra in en kalenderlänk, till exempel från Proton Calendar."
+        },
+        "profiles": {
+          "title": "Bestäm vad skärmarna visar",
+          "text": "En profil är en uppsättning rutor – till exempel en för köket och en per barn."
+        },
+        "devices": {
+          "title": "Koppla skärmarna",
+          "text": "Öppna Dagsverket på varje iPad och godkänn den här."
+        }
+      }
     }
   },
   "weekday": {

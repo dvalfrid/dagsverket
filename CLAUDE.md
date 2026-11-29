@@ -34,6 +34,7 @@ ceremony: the `/commit-workflow` skill.
 - Dates are `"YYYY-MM-DD"` keys everywhere chores/meals are involved; helpers in `lib/dates.ts` (all UTC-based, no DST traps).
 - Chore recurrence: `daily | weekdays | weekly | custom`; `weekdaysMask` bit 0 = Monday.
 - Admin-only APIs gated by `isAdmin()`; shopping + chore-toggle are intentionally open (kids' devices have no login).
+- Admin pages are for non-technical users: build them from `components/admin/parts.tsx` (`PageTitle intro`, `Section`, wrapping `ListRow`, `EmptyRow`, `AddForm`, `DeleteButton name`), label every field, and check them at phone width. Every mutating `apiFetch` fires `SAVE_EVENT`; `AdminShell` shows it as a "Saved"/error notice.
 
 ## Checks
 

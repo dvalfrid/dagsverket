@@ -12,6 +12,7 @@ Rough priority order. Each item is a self-contained change.
 | Calendar: agenda + week/timetable view, per-feed toggles, event detail    | ✅ Done (v1)                                                       |
 | Dashboard day/week navigation; calendar day view with a column per feed   | ✅ Done                                                            |
 | Week view: tap a day header to open that day in the day view              | ✅ Done                                                            |
+| Admin console works on phones and explains itself                         | ✅ Done                                                            |
 | Admin console (people, devices, profiles, chores, feeds, meals, settings) | ✅ Done (v1)                                                       |
 | i18n (sv default, en)                                                     | ✅ Done (v1)                                                       |
 | Docker image published to GHCR + compose quickstart                       | ✅ Done (v1)                                                       |

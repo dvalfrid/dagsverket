@@ -1,10 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { useTranslations, useFormatter } from "next-intl";
 import { useLiveData, apiFetch } from "@/lib/useLiveData";
-import { Button, inputClass, cn } from "@/components/ui";
-import { PageTitle, ListCard, ListRow, DeleteButton } from "@/components/admin/parts";
+import { Button, Field, inputClass } from "@/components/ui";
+import {
+  PageTitle,
+  Section,
+  ListCard,
+  ListRow,
+  EmptyRow,
+  DeleteButton,
+} from "@/components/admin/parts";
 
 interface Device {
   id: string;
@@ -21,85 +29,107 @@ interface Profile {
 
 export default function DevicesAdmin() {
   const t = useTranslations("admin.devices");
+  const ta = useTranslations("admin");
   const f = useFormatter();
   const { data, mutate } = useLiveData<{ pending: Device[]; paired: Device[] }>("/api/devices");
   const { data: profiles } = useLiveData<Profile[]>("/api/profiles");
+  const noProfiles = profiles !== undefined && profiles.length === 0;
 
   return (
     <>
-      <PageTitle>{t("title")}</PageTitle>
+      <PageTitle intro={t("intro")}>{t("title")}</PageTitle>
 
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-text-subtle">
-          {t("pending")}
-        </h2>
-        {data && data.pending.length > 1 ? (
-          <button
-            onClick={() => apiFetch("/api/devices/prune", { method: "POST" }).then(() => mutate())}
-            className="text-xs text-text-subtle hover:text-danger"
+      <Section
+        title={t("pending")}
+        hint={data?.pending.length ? t("pendingHint") : undefined}
+        action={
+          data && data.pending.length > 1 ? (
+            <button
+              onClick={() =>
+                apiFetch("/api/devices/prune", { method: "POST" }).then(() => mutate())
+              }
+              className="text-sm text-text-subtle underline-offset-2 hover:text-danger hover:underline"
+            >
+              {t("clearPending")}
+            </button>
+          ) : null
+        }
+      >
+        {noProfiles && data?.pending.length ? (
+          <Link
+            href="/admin/profiles"
+            className="mb-3 block rounded-xl border border-accent/40 bg-accent-soft px-4 py-3 text-sm text-accent"
           >
-            {t("clearPending")}
-          </button>
+            {t("noProfiles")} →
+          </Link>
         ) : null}
-      </div>
-      <ListCard>
-        {data?.pending.length ? (
-          data.pending.map((d) => (
-            <PendingRow key={d.id} device={d} profiles={profiles ?? []} onDone={mutate} />
-          ))
-        ) : (
-          <ListRow className="text-sm text-text-subtle">–</ListRow>
-        )}
-      </ListCard>
+        <ListCard>
+          {data?.pending.length ? (
+            data.pending.map((d) => (
+              <PendingRow key={d.id} device={d} profiles={profiles ?? []} onDone={mutate} />
+            ))
+          ) : (
+            <EmptyRow>{t("pendingEmpty")}</EmptyRow>
+          )}
+        </ListCard>
+      </Section>
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold uppercase tracking-wide text-text-subtle">
-        {t("paired")}
-      </h2>
-      <ListCard>
-        {data?.paired.length ? (
-          data.paired.map((d) => (
-            <ListRow key={d.id}>
-              <input
-                defaultValue={d.name}
-                onBlur={(e) =>
-                  e.target.value !== d.name &&
-                  apiFetch(`/api/devices/${d.id}`, {
-                    method: "PATCH",
-                    json: { name: e.target.value },
-                  }).then(() => mutate())
-                }
-                className={inputClass("flex-1")}
-              />
-              <select
-                value={d.profile?.id ?? ""}
-                onChange={(e) =>
-                  apiFetch(`/api/devices/${d.id}`, {
-                    method: "PATCH",
-                    json: { profileId: e.target.value || null },
-                  }).then(() => mutate())
-                }
-                className={inputClass("w-44")}
-              >
-                {(profiles ?? []).map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-              <span className="w-32 shrink-0 text-right text-xs text-text-subtle">
-                {d.lastSeenAt ? f.relativeTime(new Date(d.lastSeenAt)) : t("never")}
-              </span>
-              <DeleteButton
-                onConfirm={() =>
-                  apiFetch(`/api/devices/${d.id}`, { method: "DELETE" }).then(() => mutate())
-                }
-              />
-            </ListRow>
-          ))
-        ) : (
-          <ListRow className="text-sm text-text-subtle">–</ListRow>
-        )}
-      </ListCard>
+      <Section title={t("paired")} hint={data?.paired.length ? ta("autosave") : undefined}>
+        <ListCard>
+          {data?.paired.length ? (
+            data.paired.map((d) => (
+              <ListRow key={d.id} className="items-end">
+                <Field label={t("name")} className="flex-1 basis-48">
+                  <input
+                    defaultValue={d.name}
+                    onBlur={(e) =>
+                      e.target.value.trim() &&
+                      e.target.value !== d.name &&
+                      apiFetch(`/api/devices/${d.id}`, {
+                        method: "PATCH",
+                        json: { name: e.target.value },
+                      }).then(() => mutate())
+                    }
+                    className={inputClass()}
+                  />
+                </Field>
+                <Field label={t("profile")} className="flex-1 basis-48">
+                  <select
+                    value={d.profile?.id ?? ""}
+                    onChange={(e) =>
+                      apiFetch(`/api/devices/${d.id}`, {
+                        method: "PATCH",
+                        json: { profileId: e.target.value || null },
+                      }).then(() => mutate())
+                    }
+                    className={inputClass()}
+                  >
+                    {(profiles ?? []).map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <div className="flex w-full items-center justify-between gap-2 sm:w-52 sm:justify-end">
+                  <span className="text-xs text-text-subtle">
+                    {t("lastSeen")}:{" "}
+                    {d.lastSeenAt ? f.relativeTime(new Date(d.lastSeenAt)) : t("never")}
+                  </span>
+                  <DeleteButton
+                    name={d.name}
+                    onConfirm={() =>
+                      apiFetch(`/api/devices/${d.id}`, { method: "DELETE" }).then(() => mutate())
+                    }
+                  />
+                </div>
+              </ListRow>
+            ))
+          ) : (
+            <EmptyRow>{t("pairedEmpty")}</EmptyRow>
+          )}
+        </ListCard>
+      </Section>
     </>
   );
 }
@@ -117,13 +147,15 @@ function PendingRow({
   const [profileId, setProfileId] = useState(profiles[0]?.id ?? "");
   const [name, setName] = useState(device.name === "Ny enhet" ? "" : device.name);
   const [busy, setBusy] = useState(false);
+  // Profiles may load after the row; fall back to the first one until a choice is made.
+  const chosen = profileId || profiles[0]?.id || "";
 
   async function pair() {
-    if (!device.pairingCode || !profileId) return;
+    if (!device.pairingCode || !chosen) return;
     setBusy(true);
     try {
       await apiFetch("/api/devices/pair", {
-        json: { code: device.pairingCode, profileId, name: name || undefined },
+        json: { code: device.pairingCode, profileId: chosen, name: name || undefined },
       });
       onDone();
     } finally {
@@ -132,32 +164,35 @@ function PendingRow({
   }
 
   return (
-    <ListRow>
-      <span
-        className={cn(
-          "shrink-0 rounded-lg bg-surface-2 px-2.5 py-1 font-mono text-sm tracking-widest",
-        )}
-      >
-        {device.pairingCode}
-      </span>
-      <input
-        placeholder={t("rename")}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        className={inputClass("flex-1")}
-      />
-      <select
-        value={profileId}
-        onChange={(e) => setProfileId(e.target.value)}
-        className={inputClass("w-44")}
-      >
-        {profiles.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-      <Button variant="primary" onClick={pair} disabled={busy || !profileId}>
+    <ListRow className="items-end">
+      <div className="flex flex-col gap-1.5 text-sm">
+        <span className="font-medium text-text-muted">{t("code")}</span>
+        <span className="rounded-lg bg-surface-2 px-3 py-1.5 font-mono text-lg font-semibold tracking-[0.25em]">
+          {device.pairingCode}
+        </span>
+      </div>
+      <Field label={t("name")} className="flex-1 basis-44">
+        <input
+          placeholder={t("namePlaceholder")}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputClass()}
+        />
+      </Field>
+      <Field label={t("profile")} className="flex-1 basis-44">
+        <select
+          value={chosen}
+          onChange={(e) => setProfileId(e.target.value)}
+          className={inputClass()}
+        >
+          {profiles.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Button variant="primary" onClick={pair} disabled={busy || !chosen} className="max-sm:w-full">
         {t("approve")}
       </Button>
     </ListRow>

@@ -23,22 +23,46 @@ async function jsonFetcher<T>(url: string): Promise<T> {
   return res.json();
 }
 
+/** Window event fired after every mutating apiFetch, so a page can show "Saved" or the error. */
+export const SAVE_EVENT = "dagsverket:save";
+export interface SaveEventDetail {
+  url: string;
+  ok: boolean;
+  message?: string;
+}
+
+function announce(detail: SaveEventDetail) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent<SaveEventDetail>(SAVE_EVENT, { detail }));
+  }
+}
+
 /** Fire a mutating request and return the parsed body (throws ApiError on failure). */
 export async function apiFetch<T = unknown>(
   url: string,
   init: RequestInit & { json?: unknown } = {},
 ): Promise<T> {
   const { json, ...rest } = init;
-  const res = await fetch(url, {
-    ...rest,
-    method: rest.method ?? (json ? "POST" : "GET"),
-    headers: { "content-type": "application/json", accept: "application/json", ...rest.headers },
-    body: json !== undefined ? JSON.stringify(json) : rest.body,
-  });
+  const method = rest.method ?? (json ? "POST" : "GET");
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      ...rest,
+      method,
+      headers: { "content-type": "application/json", accept: "application/json", ...rest.headers },
+      body: json !== undefined ? JSON.stringify(json) : rest.body,
+    });
+  } catch (err) {
+    if (method !== "GET") announce({ url, ok: false, message: (err as Error).message });
+    throw err;
+  }
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new ApiError(body.error ?? res.statusText, res.status, body);
+    const error = new ApiError(body.error ?? res.statusText, res.status, body);
+    if (method !== "GET") announce({ url, ok: false, message: error.message });
+    throw error;
   }
+  if (method !== "GET") announce({ url, ok: true });
   return res.json().catch(() => ({}) as T);
 }
 
