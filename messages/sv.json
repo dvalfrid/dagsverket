@@ -34,7 +34,14 @@
     "unpairedBody": "Den här enheten är inte parad än.",
     "goToPairing": "Visa parningskod",
     "openAdmin": "Admin",
-    "offline": "Ingen kontakt med servern"
+    "offline": "Ingen kontakt med servern",
+    "prevWeek": "Föregående vecka",
+    "nextWeek": "Nästa vecka",
+    "thisWeek": "Denna vecka",
+    "prevDay": "Föregående dag",
+    "nextDay": "Nästa dag",
+    "modeDay": "Dag",
+    "modeWeek": "Vecka"
   },
   "widget": {
     "clock": { "title": "Klocka" },
@@ -144,6 +151,7 @@
       "viewWeek": "Hela veckan",
       "calViewAgenda": "Agenda (lista)",
       "calViewWeek": "Vecka (schema)",
+      "calViewDay": "Dag (schema)",
       "help": {
         "clock": "Stor klocka med dagens datum. Slå på veckonummer om ni vill se v.nr på väggen.",
         "calendar": "Kalenderhändelser från flödena. ‘Vy’: Agenda listar kommande händelser (‘Dagar framåt’ 1–90 styr hur långt fram; finns inget visas ändå nästa händelser). Vecka visar hela veckan mån–sön som ett tidsschema mellan ‘Från kl’ och ‘Till kl’ – funkar bäst i storlek L eller XL. ‘Kalendrar’: bocka i vilka flöden profilen får se (alla i om inget kryssas). På skärmen kan man sedan tända/släcka varje kalender med knapparna högst upp i widgeten – valet minns per iPad.",

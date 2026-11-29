@@ -22,13 +22,14 @@ ceremony: the `/commit-workflow` skill.
 
 - `app/[locale]/` — `page.tsx` (dashboard), `pair/`, `admin/*`
 - `app/api/**/route.ts` — all handlers use `handler()` from `lib/http.ts` (JSON errors + `{ admin: true }` gate)
-- `lib/` — `db`, `auth` (cookie session + PIN) + `signing` (HMAC, no Next imports), `device` (pairing), `dates` (UTC date-key math, Monday-first, ISO week), `recurrence`, `ics` + `calendar` (feed sync), `calendarLayout` (week-view lane packing), `bus` (SSE), `widgets` (config schema + defaults), `useLiveData` (SWR + SSE), `format`, `http` (`handler()` wrapper)
+- `lib/` — `db`, `auth` (cookie session + PIN) + `signing` (HMAC, no Next imports), `device` (pairing), `dates` (UTC date-key math, Monday-first, ISO week), `recurrence`, `ics` + `calendar` (feed sync), `calendarLayout` (week-view lane packing), `weekNav` (dashboard day/week navigation context), `bus` (SSE), `widgets` (config schema + defaults), `useLiveData` (SWR + SSE), `format`, `http` (`handler()` wrapper)
 - `components/widgets/` — Clock, Calendar, Chores, Shopping, Meals; registered in `DashboardGrid.tsx`
 - `components/admin/` — console; `ProfileEditor.tsx` has the dnd-kit widget editor
 
 ## Conventions
 
 - Mutations `publish(...keys)` on `lib/bus`; clients revalidate matching SWR keys via `/api/stream`.
+- The dashboard header owns one day/week navigator (`lib/weekNav`); timetable widgets read the shown day/week from `useWeekNav()` instead of `todayKey()`. It drifts back to today after 2 min idle. Calendar day view = one column per visible feed.
 - Dates are `"YYYY-MM-DD"` keys everywhere chores/meals are involved; helpers in `lib/dates.ts` (all UTC-based, no DST traps).
 - Chore recurrence: `daily | weekdays | weekly | custom`; `weekdaysMask` bit 0 = Monday.
 - Admin-only APIs gated by `isAdmin()`; shopping + chore-toggle are intentionally open (kids' devices have no login).

@@ -21,9 +21,9 @@ const widgetOptions = z
     showWeek: z.boolean().optional(),
     // calendar / meals horizon (days ahead from today)
     days: z.number().int().min(1).max(90).optional(),
-    // chores: "today" | "week"  ·  calendar: "agenda" | "week"
+    // chores: "today" | "week"  ·  calendar: "agenda" | "week" | "day"
     scope: z.enum(["person", "all"]).optional(),
-    view: z.enum(["today", "week", "agenda"]).optional(),
+    view: z.enum(["today", "week", "agenda", "day"]).optional(),
     // calendar week view — visible hour range
     hourStart: z.number().int().min(0).max(22).optional(),
     hourEnd: z.number().int().min(1).max(24).optional(),

@@ -315,16 +315,21 @@ function WidgetRow({
           <>
             <Control caption={t("opt.view")}>
               <select
-                value={widget.options.view === "week" ? "week" : "agenda"}
-                onChange={(e) => setOpt({ view: e.target.value as "week" | "agenda" })}
+                value={
+                  widget.options.view === "week" || widget.options.view === "day"
+                    ? widget.options.view
+                    : "agenda"
+                }
+                onChange={(e) => setOpt({ view: e.target.value as "week" | "day" | "agenda" })}
                 className={inputClass("w-40 py-1")}
               >
                 <option value="agenda">{t("calViewAgenda")}</option>
                 <option value="week">{t("calViewWeek")}</option>
+                <option value="day">{t("calViewDay")}</option>
               </select>
             </Control>
 
-            {widget.options.view === "week" ? (
+            {widget.options.view === "week" || widget.options.view === "day" ? (
               <>
                 <Control caption={t("opt.hourStart")}>
                   <input

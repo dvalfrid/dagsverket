@@ -1,17 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { useLiveData } from "@/lib/useLiveData";
-import { todayKey, weekStart, weekDays } from "@/lib/dates";
+import { todayKey, weekDays } from "@/lib/dates";
+import { useWeekNav } from "@/lib/weekNav";
 import { weekdayMessageKey, hexToRgba } from "@/lib/format";
 import { cn } from "../ui";
 import { localDayKey } from "./util";
 import { EventDetail, type CalEvent } from "./EventDetail";
-import { useCalendarFeeds, FeedChips } from "./feeds";
+import type { CalendarFeeds, Feed } from "./feeds";
 import { layoutDay, type Placed } from "@/lib/calendarLayout";
 
-const HOUR_PX = 46;
+// Floor for one hour's height. The grid grows past this to fill the widget,
+// and only falls back to scrolling when the widget is too short to fit.
+const MIN_HOUR_PX = 40;
+// Half-line breathing room top and bottom so the first/last hour labels
+// (translated onto the grid edge) don't spill out and create a stub scroll.
+const LABEL_PAD = 8;
 const GUTTER = "3rem";
 
 const minutesLocal = (iso: string) => {
@@ -20,13 +26,20 @@ const minutesLocal = (iso: string) => {
 };
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 
+/** One grid column: a day, or in day view one feed (person) on that day. */
+interface Column {
+  key: string;
+  day: string;
+  feed?: Feed;
+}
+
 export function CalendarWeek({
-  widgetId,
+  feeds,
   feedIds,
   hourStart = 8,
   hourEnd = 20,
 }: {
-  widgetId: string;
+  feeds: CalendarFeeds;
   feedIds?: string[];
   hourStart?: number;
   hourEnd?: number;
@@ -35,11 +48,31 @@ export function CalendarWeek({
   const tw = useTranslations("weekday");
   const f = useFormatter();
   const [selected, setSelected] = useState<CalEvent | null>(null);
-  const { available, hidden, toggle, isVisible } = useCalendarFeeds(widgetId, feedIds);
+  const { available, hidden, isVisible } = feeds;
 
-  const from = weekStart(todayKey());
-  const days = weekDays(from);
-  const to = days[6];
+  // Stretch the time grid to fill whatever height the widget gives us.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [viewportH, setViewportH] = useState(0);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setViewportH(entry.contentRect.height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Day mode shows a single wide column; the grid below works for any count.
+  const { mode, day, from } = useWeekNav();
+  const days = mode === "day" ? [day] : weekDays(from);
+  const to = days[days.length - 1];
+
+  // Day view splits into one column per visible feed — in practice one per
+  // person — so everyone's day sits side by side. A single feed stays one column.
+  const visibleFeeds = available.filter((fd) => isVisible(fd.id));
+  const columns: Column[] =
+    mode === "day" && visibleFeeds.length > 1
+      ? visibleFeeds.map((fd) => ({ key: fd.id, day, feed: fd }))
+      : days.map((d) => ({ key: d, day: d }));
 
   const { data } = useLiveData<{ events: CalEvent[]; range: { today: string } }>(
     `/api/calendar/events?from=${from}&to=${to}`,
@@ -48,19 +81,26 @@ export function CalendarWeek({
   const today = data?.range.today ?? todayKey();
   const winStart = hourStart * 60;
   const winEnd = hourEnd * 60;
-  const gridHeight = (hourEnd - hourStart) * HOUR_PX;
-  const hours = Array.from({ length: hourEnd - hourStart + 1 }, (_, i) => hourStart + i);
-  const cols = `${GUTTER} repeat(7, minmax(0, 1fr))`;
+  const rows = hourEnd - hourStart;
+  // Fill the measured viewport (minus label padding). Floor to whole pixels so
+  // rounding never pushes the grid a hair past the container.
+  const hourPx = Math.max(MIN_HOUR_PX, Math.floor((viewportH - LABEL_PAD * 2) / rows));
+  const gridHeight = rows * hourPx;
+  const hours = Array.from({ length: rows + 1 }, (_, i) => hourStart + i);
+  // Stable dependency for the memo below: the columns array is rebuilt each render.
+  const columnsKey = columns.map((c) => `${c.key}@${c.day}`).join();
+  const cols = `${GUTTER} repeat(${columns.length}, minmax(0, 1fr))`;
 
   const { timedByDay, chipsByDay } = useMemo(() => {
     const events = (data?.events ?? []).filter((e) => isVisible(e.feedId));
     const timedByDay: Placed<CalEvent>[][] = [];
     const chipsByDay: CalEvent[][] = [];
 
-    for (const dayKey of days) {
+    for (const { day: dayKey, feed } of columns) {
       const chips: CalEvent[] = [];
       const timed: CalEvent[] = [];
       for (const e of events) {
+        if (feed && e.feedId !== feed.id) continue;
         if (e.allDay) {
           if (localDayKey(e.start) <= dayKey && dayKey < localDayKey(e.end)) chips.push(e);
           continue;
@@ -74,7 +114,7 @@ export function CalendarWeek({
     }
     return { timedByDay, chipsByDay };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, days, winStart, winEnd, hidden, feedIds]);
+  }, [data, columnsKey, winStart, winEnd, hidden, feedIds]);
 
   const hasChips = chipsByDay.some((c) => c.length > 0);
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
@@ -85,25 +125,35 @@ export function CalendarWeek({
 
   return (
     <div className="flex h-full flex-col text-xs">
-      <div className="shrink-0">
-        <FeedChips feeds={available} hidden={hidden} onToggle={toggle} />
-      </div>
-
       {/* Day headers */}
       <div className="grid shrink-0" style={{ gridTemplateColumns: cols }}>
         <div />
-        {days.map((d) => (
-          <div
-            key={d}
-            className={cn(
-              "pb-1.5 text-center",
-              d === today ? "font-semibold text-accent" : "text-text-muted",
-            )}
-          >
-            <div className="uppercase tracking-wide">{tw(`${weekdayMessageKey(d)}Short`)}</div>
-            <div className="text-text-subtle">{Number(d.slice(8))}</div>
-          </div>
-        ))}
+        {columns.map(({ key, day: d, feed }) =>
+          feed ? (
+            <div
+              key={key}
+              className="flex items-center justify-center gap-1.5 truncate px-1 pb-1.5 font-semibold"
+              style={{ color: feed.color }}
+            >
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: feed.color }}
+              />
+              <span className="truncate">{feed.name}</span>
+            </div>
+          ) : (
+            <div
+              key={key}
+              className={cn(
+                "pb-1.5 text-center",
+                d === today ? "font-semibold text-accent" : "text-text-muted",
+              )}
+            >
+              <div className="uppercase tracking-wide">{tw(`${weekdayMessageKey(d)}Short`)}</div>
+              <div className="text-text-subtle">{Number(d.slice(8))}</div>
+            </div>
+          ),
+        )}
       </div>
 
       {/* All-day + out-of-range chips */}
@@ -116,7 +166,7 @@ export function CalendarWeek({
             {t("allDay")}
           </div>
           {chipsByDay.map((chips, i) => (
-            <div key={days[i]} className="flex flex-col gap-0.5 px-0.5">
+            <div key={columns[i].key} className="flex flex-col gap-0.5 px-0.5">
               {chips.map((ev) => (
                 <button
                   key={ev.id}
@@ -134,79 +184,84 @@ export function CalendarWeek({
         </div>
       ) : null}
 
-      {/* Scrollable time grid */}
-      <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
-        <div className="grid" style={{ gridTemplateColumns: cols, height: gridHeight }}>
-          {/* Hour labels */}
-          <div className="relative">
-            {hours.map((h) => (
-              <div
-                key={h}
-                className="absolute right-1.5 -translate-y-1/2 text-[10px] tabular-nums text-text-subtle"
-                style={{ top: (h - hourStart) * HOUR_PX }}
-              >
-                {String(h).padStart(2, "0")}
-              </div>
-            ))}
-          </div>
-
-          {/* Day columns */}
-          {days.map((d, i) => (
-            <div
-              key={d}
-              className={cn("relative border-l border-border", d === today && "bg-accent-soft/40")}
-            >
+      {/* Time grid — stretches to fill the widget, scrolls only when too short */}
+      <div ref={scrollRef} className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
+        <div style={{ padding: `${LABEL_PAD}px 0` }}>
+          <div className="grid" style={{ gridTemplateColumns: cols, height: gridHeight }}>
+            {/* Hour labels */}
+            <div className="relative">
               {hours.map((h) => (
                 <div
                   key={h}
-                  className="absolute inset-x-0 border-t border-border/50"
-                  style={{ top: (h - hourStart) * HOUR_PX }}
-                />
+                  className="absolute right-1.5 -translate-y-1/2 text-[10px] tabular-nums text-text-subtle"
+                  style={{ top: (h - hourStart) * hourPx }}
+                >
+                  {String(h).padStart(2, "0")}
+                </div>
               ))}
-
-              {d === today && showNow ? (
-                <div
-                  className="absolute inset-x-0 z-20 border-t-2 border-accent"
-                  style={{ top: ((nowMin - winStart) / 60) * HOUR_PX }}
-                />
-              ) : null}
-
-              {timedByDay[i].map(({ e, lane, lanes }) => {
-                const s = clamp(minutesLocal(e.start), winStart, winEnd);
-                const en = clamp(minutesLocal(e.end), winStart, winEnd);
-                const top = ((s - winStart) / 60) * HOUR_PX;
-                const height = Math.max(((en - s) / 60) * HOUR_PX, 15);
-                return (
-                  <button
-                    key={e.id}
-                    onClick={() => setSelected(e)}
-                    className="absolute z-10 flex flex-col overflow-hidden rounded-md px-1 py-0.5 text-left leading-tight"
-                    style={{
-                      top,
-                      height,
-                      left: `${(lane * 100) / lanes}%`,
-                      width: `calc(${100 / lanes}% - 2px)`,
-                      backgroundColor: hexToRgba(e.color, 0.22),
-                      borderLeft: `2px solid ${e.color}`,
-                    }}
-                    title={`${e.title}${e.location ? ` · ${e.location}` : ""}${e.notes ? `\n${e.notes}` : ""}`}
-                  >
-                    <span className="truncate text-[10px] font-medium" style={{ color: e.color }}>
-                      {e.title}
-                    </span>
-                    {height > 28 ? (
-                      <span className="truncate text-[10px] text-text-subtle">
-                        {hm(e.start)}–{hm(e.end)}
-                      </span>
-                    ) : null}
-                    {height > 46 && e.location ? (
-                      <span className="truncate text-[10px] text-text-subtle">{e.location}</span>
-                    ) : null}
-                  </button>
-                );
-              })}
             </div>
-          ))}
+
+            {/* Day columns */}
+            {columns.map(({ key, day: d }, i) => (
+              <div
+                key={key}
+                className={cn(
+                  "relative border-l border-border",
+                  d === today && "bg-accent-soft/40",
+                )}
+              >
+                {hours.map((h) => (
+                  <div
+                    key={h}
+                    className="absolute inset-x-0 border-t border-border/50"
+                    style={{ top: (h - hourStart) * hourPx }}
+                  />
+                ))}
+
+                {d === today && showNow ? (
+                  <div
+                    className="absolute inset-x-0 z-20 border-t-2 border-accent"
+                    style={{ top: ((nowMin - winStart) / 60) * hourPx }}
+                  />
+                ) : null}
+
+                {timedByDay[i].map(({ e, lane, lanes }) => {
+                  const s = clamp(minutesLocal(e.start), winStart, winEnd);
+                  const en = clamp(minutesLocal(e.end), winStart, winEnd);
+                  const top = ((s - winStart) / 60) * hourPx;
+                  const height = Math.max(((en - s) / 60) * hourPx, 15);
+                  return (
+                    <button
+                      key={e.id}
+                      onClick={() => setSelected(e)}
+                      className="absolute z-10 flex flex-col overflow-hidden rounded-md px-1 py-0.5 text-left leading-tight"
+                      style={{
+                        top,
+                        height,
+                        left: `${(lane * 100) / lanes}%`,
+                        width: `calc(${100 / lanes}% - 2px)`,
+                        backgroundColor: hexToRgba(e.color, 0.22),
+                        borderLeft: `2px solid ${e.color}`,
+                      }}
+                      title={`${e.title}${e.location ? ` · ${e.location}` : ""}${e.notes ? `\n${e.notes}` : ""}`}
+                    >
+                      <span className="truncate text-[10px] font-medium" style={{ color: e.color }}>
+                        {e.title}
+                      </span>
+                      {height > 28 ? (
+                        <span className="truncate text-[10px] text-text-subtle">
+                          {hm(e.start)}–{hm(e.end)}
+                        </span>
+                      ) : null}
+                      {height > hourPx && e.location ? (
+                        <span className="truncate text-[10px] text-text-subtle">{e.location}</span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
