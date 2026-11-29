@@ -203,15 +203,15 @@ Docker image build. Version bump follows the commits: `fix`/`perf` → patch,
 
 ## Project layout
 
-| Path                  | Contents                                                                                                                                       |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/[locale]/`       | dashboard, `pair/`, `admin/*` pages                                                                                                            |
-| `app/api/**/route.ts` | route handlers (all via `handler()` in `lib/http.ts`)                                                                                          |
-| `components/widgets/` | Clock, Calendar, Chores, Shopping, Meals                                                                                                       |
-| `components/admin/`   | admin console + `ProfileEditor` (dnd widget editor)                                                                                            |
-| `lib/`                | `db`, `auth`/`signing`, `device`, `dates`, `recurrence`, `ics`/`calendar`, `bus`, `widgets`, `calendarLayout`, `useLiveData`, `format`, `http` |
-| `messages/`           | `sv.json` (default) + `en.json`                                                                                                                |
-| `prisma/`             | `schema.prisma`, `migrations/`, `seed.ts`                                                                                                      |
-| `tests/`              | Vitest unit specs                                                                                                                              |
+| Path                  | Contents                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app/[locale]/`       | dashboard, `pair/`, `admin/*` pages                                                                                                                           |
+| `app/api/**/route.ts` | route handlers (all via `handler()` in `lib/http.ts`)                                                                                                         |
+| `components/widgets/` | Clock, Calendar, Chores, Shopping, Meals                                                                                                                      |
+| `components/admin/`   | admin console + `ProfileEditor` (dnd widget editor)                                                                                                           |
+| `lib/`                | `db`, `auth`/`signing`/`loginLimiter`, `device`, `dates`, `recurrence`, `ics`/`calendar`, `bus`, `widgets`, `calendarLayout`, `useLiveData`, `format`, `http` |
+| `messages/`           | `sv.json` (default) + `en.json`                                                                                                                               |
+| `prisma/`             | `schema.prisma`, `migrations/`, `seed.ts`                                                                                                                     |
+| `tests/`              | Vitest unit specs                                                                                                                                             |
 
 Deeper notes: [docs/architecture.md](docs/architecture.md) and [CLAUDE.md](CLAUDE.md).

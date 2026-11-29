@@ -36,6 +36,7 @@ replicas would split the event bus and double the cron sync.
 | `app/api/**/route.ts`                         | Zod, `lib/db`, `lib/http`, `lib/bus`, domain helpers | React, components          |
 | `lib/http`                                    | `handler()`, JSON errors, the admin gate             | Prisma models              |
 | `lib/auth` + `lib/signing`                    | cookies, HMAC, bcrypt PIN                            | pages, widgets             |
+| `lib/loginLimiter`                            | counting PIN attempts, lock-outs                     | Next, the database         |
 | `lib/device`                                  | pairing codes, device ↔ profile                      | widgets, UI                |
 | `lib/dates`, `lib/recurrence`                 | `"YYYY-MM-DD"` keys, ISO weeks, chore rules          | time zones beyond `TZ`     |
 | `lib/ics` + `lib/calendar`                    | fetching and expanding ICS, writing events           | HTTP requests from clients |
@@ -105,6 +106,13 @@ a wall screen working for months without anyone typing a password on it.
 Admin access is a PIN, hashed with bcrypt in `Setting`, bootstrapped from
 `ADMIN_PIN` on first start and changeable in the console. A correct PIN gives a
 signed `dv_admin` cookie for 30 days. Per-person PINs are on the roadmap (v2).
+
+Attempts are rate-limited in memory (`lib/loginLimiter.ts`): per client (the
+last `X-Forwarded-For` entry) five free failures, then a lock doubling from 30 s
+to 1 h; globally at most 20 failures per 15 minutes. The client key can be
+forged by anyone talking to Next directly, so the global cap is what bounds a
+brute force, at the price of locking the real admin out while it lasts. A
+restart clears the limiter.
 
 ### Cookies are signed, and `Secure` only over HTTPS
 
@@ -186,10 +194,6 @@ push to `main` and semver tags plus `:latest` on releases.
 Feed fetches are limited to `http:`/`https:` (`webcal:` is mapped to
 `https:`), time out after 15 s and stop reading at 5 MB; a failure is stored in
 `CalendarFeed.lastError` without the URL.
-
-Known gap, tracked as an issue:
-[#11](https://github.com/dvalfrid/dagsverket/issues/11) (no rate limit on admin
-PIN attempts).
 
 ## Tests, in short
 

@@ -207,6 +207,11 @@ issue and an explicit decision, and the PR must say so.
   or an error message. Changing it signs every device and admin out.
 - The admin PIN is stored only as a bcrypt hash. `ADMIN_PIN` is a first-start
   bootstrap; the console changes the hash.
+- PIN attempts go through `adminLoginLimiter` (`lib/loginLimiter.ts`): five
+  free failures per client, then a lock that doubles from 30 s to 1 h, and at
+  most 20 failures per 15 min across all clients. A locked attempt gets
+  `429 too-many-attempts` before bcrypt runs. Any new way to check a secret gets
+  the same limiter.
 - ICS share links grant read access to a calendar. They are admin-only to
   read and write (`/api/calendar/feeds` is gated; `/feeds/list` returns no URLs)
   and are never logged.
@@ -239,9 +244,8 @@ issue and an explicit decision, and the PR must say so.
 
 ### Known gaps
 
-Tracked, not yet fixed — do not build on the assumption they are:
-[#11](https://github.com/dvalfrid/dagsverket/issues/11) admin PIN attempts are
-not rate-limited.
+None open. When a gap is found, file an issue and list it here until it is
+fixed, so nobody builds on the assumption that it is.
 
 ---
 

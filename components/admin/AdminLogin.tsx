@@ -10,18 +10,24 @@ export function AdminLogin() {
   const t = useTranslations("admin.login");
   const router = useRouter();
   const [pin, setPin] = useState("");
-  const [error, setError] = useState(false);
+  // "wrong" or the minutes to wait after too many attempts.
+  const [error, setError] = useState<{ kind: "wrong" } | { kind: "locked"; minutes: number }>();
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setError(false);
+    setError(undefined);
     try {
       await apiFetch("/api/admin/session", { json: { pin } });
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError);
+      if (err instanceof ApiError && err.message === "too-many-attempts") {
+        const seconds = Number(err.details.retryAfter) || 60;
+        setError({ kind: "locked", minutes: Math.max(1, Math.ceil(seconds / 60)) });
+      } else if (err instanceof ApiError) {
+        setError({ kind: "wrong" });
+      }
       setBusy(false);
     }
   }
@@ -43,7 +49,13 @@ export function AdminLogin() {
             className={inputClass("text-lg tracking-[0.4em]")}
           />
         </Field>
-        {error ? <p className="text-sm text-danger">{t("wrong")}</p> : null}
+        {error ? (
+          <p role="alert" className="text-sm text-danger">
+            {error.kind === "locked"
+              ? t("tooManyAttempts", { minutes: error.minutes })
+              : t("wrong")}
+          </p>
+        ) : null}
         <Button type="submit" variant="primary" className="w-full" disabled={busy || !pin}>
           {t("submit")}
         </Button>
