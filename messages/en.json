@@ -138,20 +138,15 @@
     },
     "profiles": {
       "title": "Profiles",
-      "add": "Add",
       "name": "Name",
-      "type": "Type",
-      "typeAdmin": "Parent",
-      "typeFamily": "Family",
-      "typeChild": "Child",
       "locale": "Language",
       "localeDefault": "Default",
       "theme": "Theme",
       "themeDark": "Dark",
       "themeLight": "Light",
-      "person": "Linked person",
+      "person": "Linked person (optional)",
       "widgets": "Tiles on the screen",
-      "widgetsHint": "Add tiles with the buttons below. Drag the ⋮⋮ handle to reorder – the order decides where the tiles go on the screen.",
+      "widgetsHint": "Tiles are laid out in the order of the list: left to right, top to bottom. Move them with the arrows or drag the ⋮⋮ handle.",
       "opt": {
         "size": "Size",
         "days": "Days ahead",
@@ -177,25 +172,98 @@
         "shopping": "Shared shopping list. Every paired screen can add items and check them off — changes appear on the other screens instantly.",
         "meals": "Planned dinners. ‘Days ahead’ (1–21) sets how many days are listed, starting today."
       },
-      "intro": "A profile decides which tiles a screen shows and in what order. Several screens can share one profile.",
-      "newTitle": "Add a profile",
+      "intro": "A profile decides what a screen shows: which tiles, how big and in what order. Several screens can share one profile, for example two iPads in the kitchen. Tap a profile to change it.",
+      "newTitle": "Create a new profile",
       "namePlaceholder": "E.g. Kitchen",
-      "settings": "Settings",
-      "typeHint": "Child profiles show no link to admin.",
-      "personHint": "Used when a tile should show only one person's things.",
+      "personHint": "Only needed if a tile should show one person’s chores.",
       "noPerson": "None",
-      "addWidget": "Add tile",
-      "noWidgets": "No tiles yet – add one below.",
-      "unsaved": "You changed the tiles. Tap Save to show the changes on the screens.",
-      "drag": "Drag to move",
+      "addWidget": "Add a tile",
+      "noWidgets": "No tiles yet. Pick a tile to add below, or tap Reset to suggestion.",
+      "drag": "Drag to move {name}",
       "removeWidget": "Remove the {name} tile",
       "sizes": {
-        "sm": "Small",
-        "md": "Medium",
-        "lg": "Large",
-        "xl": "Extra large"
+        "sm": "Small – a third of the width",
+        "md": "Medium – half the width",
+        "lg": "Large – two thirds, double height",
+        "xl": "Extra large – full width, double height"
       },
-      "empty": "No profiles yet. Add the first one below."
+      "empty": "No profiles yet. Create the first one below.",
+      "loading": "Loading…",
+      "notFound": "This profile no longer exists. It may have been deleted.",
+      "backToList": "All profiles",
+      "editIntro": "Here you decide what the screens with this profile show.",
+      "duplicate": "Copy profile",
+      "copyName": "{name} (copy)",
+      "about": "About the profile",
+      "nameHint": "Only shown here in admin, e.g. “Kitchen” or “Elsa’s room”.",
+      "whoFor": "Who is the screen for?",
+      "types": {
+        "family": {
+          "title": "The whole family",
+          "description": "A shared screen, e.g. in the kitchen or hall. Shows everyone’s things and has a button to admin."
+        },
+        "child": {
+          "title": "A child",
+          "description": "A child’s own screen. Shows the child’s own chores and has no button to admin."
+        },
+        "admin": {
+          "title": "Parent",
+          "description": "Works like The whole family. Pick that if the profile is a shared screen."
+        }
+      },
+      "personChild": "Which child?",
+      "personChildHint": "The child’s name and symbol are shown at the top, and the chores tile shows the child’s chores.",
+      "pickChild": "Pick a child…",
+      "reset": "Reset to suggestion",
+      "confirmReset": "Replace all tiles with the ones suggested for this kind of screen? Your own changes to the tiles are lost.",
+      "previewLabel": "Miniature of the screen",
+      "previewEmpty": "No tiles yet",
+      "previewTile": "Show the settings for {name}",
+      "previewHint": "This is how the screen looks on an iPad held sideways. Tap a tile to find its settings. On narrow screens the tiles stack.",
+      "tiles": {
+        "clock": {
+          "title": "Clock",
+          "description": "Big clock with date and week number."
+        },
+        "calendar": {
+          "title": "Calendar",
+          "description": "The family’s events as a list, week or day."
+        },
+        "chores": {
+          "title": "Chores",
+          "description": "Things to tick off today or this week."
+        },
+        "shopping": {
+          "title": "Shopping list",
+          "description": "A shared list every screen can add to."
+        },
+        "meals": {
+          "title": "Dinners",
+          "description": "What’s for dinner the next few days."
+        }
+      },
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "shownOn": "Screens showing this profile",
+      "shownOnHint": "You choose which profile a screen shows under Devices.",
+      "shownOnEmpty": "No screen shows this profile yet.",
+      "goToDevices": "Pair a screen under Devices",
+      "shownOnList": "Shown on: {names}",
+      "shownOnNone": "No screen shows this profile yet",
+      "needsLook": "Needs a look",
+      "dangerZone": "Delete",
+      "deleteHint": "{count, plural, =0 {No screen shows this profile, so nothing else is affected.} one {One screen shows this profile. It goes blank until you pick another profile for it under Devices.} other {# screens show this profile. They go blank until you pick another profile for them under Devices.}}",
+      "deleteProfile": "Delete profile",
+      "confirmDeleteProfile": "Delete the profile {name}? {count, plural, =0 {} one {One screen goes blank until you pick another profile for it.} other {# screens go blank until you pick another profile for them.}} This can’t be undone.",
+      "newHint": "The profile starts with tiles that suit the kind of screen. You can change them straight away.",
+      "create": "Create profile",
+      "issues": {
+        "noWidgets": "The profile has no tiles, so its screens show the suggestion instead. Add tiles below.",
+        "childNoPerson": "Pick which child the screen is for, or the chores tile won’t know whose chores to show.",
+        "scopeNoPerson": "This tile should show only the profile’s person’s chores, but the profile has no person. Pick one under About the profile, or choose Everyone.",
+        "hoursOrder": "The timetable ends before it starts. Set “To hour” later than “From hour”.",
+        "timetableSmall": "Tip: a timetable is easier to read at size Large or Extra large."
+      }
     },
     "chores": {
       "title": "Chores",
