@@ -1,0 +1,49 @@
+name: Commits
+
+# Release Please builds the changelog and version from commit subjects and
+# silently drops any that don't match. On a squash merge the PR title becomes
+# the commit subject, so both are checked. Its own workflow so that editing a
+# PR title re-checks it without re-running the build.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commits-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commits:
+    name: Conventional Commits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: npx tsx scripts/check-commit-msg.ts --subject "$TITLE"
+
+      - name: Check commit subjects
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          while IFS= read -r subject; do
+            npx tsx scripts/check-commit-msg.ts --subject "$subject" || status=1
+          done < <(git log --no-merges --format=%s "$BASE..$HEAD")
+          exit $status
