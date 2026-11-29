@@ -1,0 +1,23 @@
+# Local git hooks — the fast half of CI. Install once per clone:
+#   npx lefthook install
+# Type-check, tests and build run in CI (and before a PR, see CONTRIBUTING.md).
+pre-commit:
+  parallel: true
+  commands:
+    format:
+      glob: "*.{ts,tsx,js,mjs,json,css,md,yml,yaml}"
+      run: npx prettier --check --ignore-unknown {staged_files}
+    lint:
+      glob: "*.{ts,tsx,js,mjs}"
+      run: npx eslint --max-warnings 0 {staged_files}
+    i18n:
+      glob: "messages/*.json"
+      run: npx vitest run tests/messages.test.ts
+    migration:
+      glob: "prisma/schema.prisma"
+      run: npx prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --exit-code
+
+commit-msg:
+  commands:
+    conventional:
+      run: npx tsx scripts/check-commit-msg.ts {1}

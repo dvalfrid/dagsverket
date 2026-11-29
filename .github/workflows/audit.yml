@@ -1,0 +1,31 @@
+name: Audit
+
+# Weekly vulnerability scan, so a new advisory against an unchanged
+# package-lock.json shows up without a push. The same check runs in CI.
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+
+      # Production dependencies only: what ships in the Docker image.
+      - name: npm audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Verify package signatures and provenance
+        run: |
+          npm ci --ignore-scripts
+          npm audit signatures

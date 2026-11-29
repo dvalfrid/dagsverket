@@ -18,7 +18,7 @@ jobs:
     name: Create release PR / tag
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
         with:
           # Use a PAT (secret RELEASE_PLEASE_TOKEN) if present so the release PR
           # is authored by a real user and CI runs on it automatically. Falls
