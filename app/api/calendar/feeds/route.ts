@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { publish } from "@/lib/bus";
 import { handler, ok, readJson } from "@/lib/http";
+import { feedUrlSchema } from "@/lib/ics";
 
 export const GET = handler(
   async () => {
@@ -13,7 +14,7 @@ export const GET = handler(
 
 const createSchema = z.object({
   name: z.string().trim().min(1),
-  url: z.string().url(),
+  url: feedUrlSchema,
   color: z
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
