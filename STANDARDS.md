@@ -226,7 +226,10 @@ issue and an explicit decision, and the PR must say so.
   up, never interpolated into queries (Prisma only — no raw SQL).
 - ICS content and event text are data: rendered as text by React, never as
   HTML (`dangerouslySetInnerHTML` is not used and needs a review if it ever is).
-- Outbound requests are limited to the ICS sync, to URLs an admin entered.
+- Outbound requests are limited to the ICS sync, to URLs an admin entered. They
+  go through `fetchIcsText` in `lib/ics.ts`: `http:`/`https:` only (`webcal:`
+  is stored as `https:`), a 15 s timeout and a 5 MB body cap. A new outbound
+  request gets the same three limits.
 
 ### Errors and logs
 
@@ -237,8 +240,6 @@ issue and an explicit decision, and the PR must say so.
 ### Known gaps
 
 Tracked, not yet fixed — do not build on the assumption they are:
-[#10](https://github.com/dvalfrid/dagsverket/issues/10) ICS fetch has no timeout,
-size cap or scheme allow-list;
 [#11](https://github.com/dvalfrid/dagsverket/issues/11) admin PIN attempts are
 not rate-limited.
 

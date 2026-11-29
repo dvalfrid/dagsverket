@@ -183,9 +183,11 @@ push to `main` and semver tags plus `:latest` on releases.
 | ICS feed content     | Untrusted text: parsed, never rendered as HTML, never executed.                |
 | `.env` / environment | Trusted. `AUTH_SECRET` and `ADMIN_PIN` never leave the server.                 |
 
-Known gaps, tracked as issues:
-[#10](https://github.com/dvalfrid/dagsverket/issues/10) (ICS fetch has no
-timeout, size cap or scheme allow-list) and
+Feed fetches are limited to `http:`/`https:` (`webcal:` is mapped to
+`https:`), time out after 15 s and stop reading at 5 MB; a failure is stored in
+`CalendarFeed.lastError` without the URL.
+
+Known gap, tracked as an issue:
 [#11](https://github.com/dvalfrid/dagsverket/issues/11) (no rate limit on admin
 PIN attempts).
 
