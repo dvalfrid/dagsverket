@@ -125,7 +125,11 @@ Every `app/api/**/route.ts` handler:
   `new PrismaClient()` elsewhere.
 - SQLite has **no enums** — model them as `String` with an inline comment listing
   the allowed values (`// "daily" | "weekdays" | "weekly" | "custom"`).
-- Keep on **Prisma 6.x** — see `CLAUDE.md` for why 7 was reverted.
+- Keep on **Prisma 6.x** — see `CLAUDE.md` for why 7 was reverted. Its
+  `@prisma/config` pins `deepmerge-ts` 7 and `effect` 3.21, which carry high
+  advisories; `overrides` in `package.json` lifts them to patched versions
+  (`deepmerge-ts` 8 is API-compatible for the one `deepmerge()` call Prisma
+  makes). Drop the overrides when moving off Prisma 6.
 - Date-key columns (chores, meals) are `String` in `"YYYY-MM-DD"` form, not
   `DateTime`.
 
@@ -236,9 +240,7 @@ Tracked, not yet fixed — do not build on the assumption they are:
 [#10](https://github.com/dvalfrid/dagsverket/issues/10) ICS fetch has no timeout,
 size cap or scheme allow-list;
 [#11](https://github.com/dvalfrid/dagsverket/issues/11) admin PIN attempts are
-not rate-limited;
-[#9](https://github.com/dvalfrid/dagsverket/issues/9) open `npm audit`
-advisories.
+not rate-limited.
 
 ---
 
@@ -260,8 +262,9 @@ advisories.
 - **Prisma stays on 6.x** (see `CLAUDE.md`). Major upgrades of Next, React,
   Prisma or Node are their own issue and PR — Dependabot only proposes minor and
   patch updates.
-- `npm audit --omit=dev` (what ships in the image) is checked in CI and weekly
-  (`.github/workflows/audit.yml`), together with `npm audit signatures`.
+- `npm audit --omit=dev --audit-level=high` (what ships in the image) blocks CI
+  and runs weekly (`.github/workflows/audit.yml`), together with
+  `npm audit signatures`.
 - Licences must be MIT-compatible (MIT, ISC, BSD, Apache-2.0). No copyleft in
   runtime dependencies.
 
