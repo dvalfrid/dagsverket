@@ -38,4 +38,4 @@ ceremony: the `/commit-workflow` skill.
 ## Checks
 
 `npm run format:check` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
-(CI `verify` runs all of these + Prisma validate/migration drift + report-only `npm audit`; `image` builds/pushes the Docker image; `commits.yml` checks Conventional Commits on PR title + commits; `codeql.yml` scans. Local hooks: `npx lefthook install`. Lint is `--max-warnings 0`.)
+(CI `verify` runs all of these + Prisma validate/migration drift + blocking `npm audit --omit=dev --audit-level=high`; `image` builds/pushes the Docker image; `commits.yml` checks Conventional Commits on PR title + commits; `codeql.yml` scans. Local hooks: `npx lefthook install`. Lint is `--max-warnings 0`.)

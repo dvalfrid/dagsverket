@@ -186,8 +186,7 @@ the commit type.
 | `commits.yml` | a PR title or commit subject that is not a Conventional Commit                                                                |
 | `codeql.yml`  | a security finding in the TypeScript or in a workflow                                                                         |
 
-`ci.yml` also runs `npm audit --omit=dev` (report-only until
-[#9](https://github.com/dvalfrid/dagsverket/issues/9) is fixed) and pushes
+`ci.yml` also fails on a high/critical `npm audit --omit=dev` advisory and pushes
 `ghcr.io/dvalfrid/dagsverket` on `main` / `v*` tags after `verify` passes.
 `audit.yml` re-checks dependencies weekly. Details:
 [STANDARDS.md — CI and local hooks](STANDARDS.md#ci-and-local-hooks).

@@ -60,7 +60,10 @@ export async function syncAllFeeds(): Promise<void> {
       const { count } = await syncFeed(feed.id);
       console.log(`[calendar] synced "${feed.name}" — ${count} events`);
     } catch (err) {
-      console.warn(`[calendar] sync failed for "${feed.name}":`, err);
+      // Message only: errors from lib/ics carry no URL, a stack trace might.
+      console.warn(
+        `[calendar] sync failed for "${feed.name}": ${err instanceof Error ? err.message : err}`,
+      );
     }
   }
 }

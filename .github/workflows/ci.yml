@@ -62,10 +62,8 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Report-only until the open advisories are resolved (issue #9); then drop
-      # `continue-on-error` so a new high/critical advisory fails the build.
+      # Blocking: a new high/critical advisory in what ships fails the build.
       - name: Audit production dependencies
-        continue-on-error: true
         run: |
           {
             echo '### npm audit (production dependencies)'

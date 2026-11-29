@@ -125,7 +125,11 @@ Every `app/api/**/route.ts` handler:
   `new PrismaClient()` elsewhere.
 - SQLite has **no enums** — model them as `String` with an inline comment listing
   the allowed values (`// "daily" | "weekdays" | "weekly" | "custom"`).
-- Keep on **Prisma 6.x** — see `CLAUDE.md` for why 7 was reverted.
+- Keep on **Prisma 6.x** — see `CLAUDE.md` for why 7 was reverted. Its
+  `@prisma/config` pins `deepmerge-ts` 7 and `effect` 3.21, which carry high
+  advisories; `overrides` in `package.json` lifts them to patched versions
+  (`deepmerge-ts` 8 is API-compatible for the one `deepmerge()` call Prisma
+  makes). Drop the overrides when moving off Prisma 6.
 - Date-key columns (chores, meals) are `String` in `"YYYY-MM-DD"` form, not
   `DateTime`.
 
@@ -227,7 +231,10 @@ issue and an explicit decision, and the PR must say so.
   up, never interpolated into queries (Prisma only — no raw SQL).
 - ICS content and event text are data: rendered as text by React, never as
   HTML (`dangerouslySetInnerHTML` is not used and needs a review if it ever is).
-- Outbound requests are limited to the ICS sync, to URLs an admin entered.
+- Outbound requests are limited to the ICS sync, to URLs an admin entered. They
+  go through `fetchIcsText` in `lib/ics.ts`: `http:`/`https:` only (`webcal:`
+  is stored as `https:`), a 15 s timeout and a 5 MB body cap. A new outbound
+  request gets the same three limits.
 
 ### Errors and logs
 
@@ -237,11 +244,8 @@ issue and an explicit decision, and the PR must say so.
 
 ### Known gaps
 
-Tracked, not yet fixed — do not build on the assumption they are:
-[#10](https://github.com/dvalfrid/dagsverket/issues/10) ICS fetch has no timeout,
-size cap or scheme allow-list;
-[#9](https://github.com/dvalfrid/dagsverket/issues/9) open `npm audit`
-advisories.
+None open. When a gap is found, file an issue and list it here until it is
+fixed, so nobody builds on the assumption that it is.
 
 ---
 
@@ -263,8 +267,9 @@ advisories.
 - **Prisma stays on 6.x** (see `CLAUDE.md`). Major upgrades of Next, React,
   Prisma or Node are their own issue and PR — Dependabot only proposes minor and
   patch updates.
-- `npm audit --omit=dev` (what ships in the image) is checked in CI and weekly
-  (`.github/workflows/audit.yml`), together with `npm audit signatures`.
+- `npm audit --omit=dev --audit-level=high` (what ships in the image) blocks CI
+  and runs weekly (`.github/workflows/audit.yml`), together with
+  `npm audit signatures`.
 - Licences must be MIT-compatible (MIT, ISC, BSD, Apache-2.0). No copyleft in
   runtime dependencies.
 
