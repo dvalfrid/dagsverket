@@ -72,7 +72,8 @@ type's defaults rather than breaking the screen.
    `resolveDevice()`. No cookie, or a device without a profile → redirect to
    `/pair`.
 2. **Pairing.** `/pair` polls `GET /api/device/me` every 4 seconds, which registers the device
-   (`ensureDevice`) and sets the signed `dv_device` cookie. The screen shows a
+   (`ensureDevice`) and sets the signed `dv_device` cookie, renewed on the first
+   poll of each day so an always-on screen never loses its pairing. The screen shows a
    six-character code from an alphabet without look-alikes (no `I`/`O`/`0`/`1`).
 3. **Admin links it.** In **Admin → Enheter** an admin enters the code and picks
    a profile (`POST /api/devices/pair`, admin-only). The handler calls
@@ -176,8 +177,8 @@ push to `main` and semver tags plus `:latest` on releases.
   failures return `bad("some-code", status)`, a stable machine-readable code the
   UI translates.
 - **Client.** `apiFetch` throws `ApiError(code, status)`. Widgets show their last
-  good data while revalidating; the header shows an offline icon when the live
-  data request fails.
+  good data while revalidating; the dashboard shows a "no contact since HH:MM"
+  banner once `/api/device/me` has failed for more than 2 minutes.
 - **Sync.** Per-feed errors are stored on the feed and shown in admin; the cron
   job logs and carries on.
 

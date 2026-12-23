@@ -34,7 +34,7 @@
     "unpairedBody": "Den här enheten är inte parad än.",
     "goToPairing": "Visa parningskod",
     "openAdmin": "Admin",
-    "offline": "Ingen kontakt med servern",
+    "lostContact": "Ingen kontakt sedan {time}",
     "prevWeek": "Föregående vecka",
     "nextWeek": "Nästa vecka",
     "thisWeek": "Denna vecka",
