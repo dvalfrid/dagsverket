@@ -34,7 +34,7 @@
     "unpairedBody": "This device hasn't been paired yet.",
     "goToPairing": "Show pairing code",
     "openAdmin": "Admin",
-    "offline": "No connection to the server",
+    "lostContact": "No contact since {time}",
     "prevWeek": "Previous week",
     "nextWeek": "Next week",
     "thisWeek": "This week",

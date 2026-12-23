@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useRouter, usePathname } from "@/i18n/navigation";
@@ -32,15 +32,58 @@ type DeviceMe =
   | { paired: false; pairingCode: string }
   | { paired: true; device: DashboardData["device"]; profile: DashboardProfile };
 
+const LOST_CONTACT_MS = 2 * 60 * 1000;
+const RETRY_MS = 30_000;
+
+/**
+ * The device poll, plus when the server was last reached once the poll has been
+ * failing for LOST_CONTACT_MS (null until then).
+ */
+function useDevicePoll(initial: DashboardData) {
+  const lastContact = useRef(0);
+  const [lostSince, setLostSince] = useState<Date | null>(null);
+
+  const { data, error } = useLiveData<DeviceMe>("/api/device/me", {
+    fallbackData: { paired: true, ...initial },
+    // SWR stops polling while the browser is offline, so lost wifi would never
+    // surface as an error.
+    refreshWhenOffline: true,
+    // SWR's backoff grows to about half an hour; retry steadily so the banner
+    // goes away soon after the server is back.
+    onErrorRetry: (_error, _key, _config, revalidate, opts) => {
+      setTimeout(() => revalidate(opts), RETRY_MS);
+    },
+    onSuccess: () => {
+      lastContact.current = Date.now();
+    },
+  });
+  const failing = Boolean(error);
+
+  // The server just rendered this page, so loading it counts as contact.
+  useEffect(() => {
+    lastContact.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (!failing) return;
+    const timer = setTimeout(() => setLostSince(new Date(lastContact.current)), LOST_CONTACT_MS);
+    return () => {
+      clearTimeout(timer);
+      setLostSince(null);
+    };
+  }, [failing]);
+
+  return { data, lostSince };
+}
+
 export function Dashboard({ initial }: { initial: DashboardData }) {
   const t = useTranslations("dashboard");
+  const f = useFormatter();
   const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
 
-  const { data, error } = useLiveData<DeviceMe>("/api/device/me", {
-    fallbackData: { paired: true, ...initial },
-  });
+  const { data, lostSince } = useDevicePoll(initial);
 
   const paired = data?.paired !== false;
   const profile = paired && data?.paired ? data.profile : initial.profile;
@@ -72,6 +115,17 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
   return (
     <WeekNavProvider initialMode={initialMode}>
       <div data-theme={profile.theme} className="flex min-h-screen flex-col bg-bg text-text">
+        {lostSince ? (
+          <div
+            role="status"
+            className="flex items-center justify-center gap-3 bg-warning px-6 py-3 text-lg font-semibold text-black"
+          >
+            <WifiOff size={24} className="shrink-0" aria-hidden />
+            {t("lostContact", {
+              time: f.dateTime(lostSince, { hour: "2-digit", minute: "2-digit", hour12: false }),
+            })}
+          </div>
+        ) : null}
         <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-6 pt-5 pb-3 sm:px-8">
           <div className="flex items-center gap-3">
             {profile.person ? (
@@ -91,11 +145,6 @@ export function Dashboard({ initial }: { initial: DashboardData }) {
           {hasWeekView || canSwitchMode ? <DateSwitcher canSwitchMode={canSwitchMode} /> : <div />}
 
           <div className="flex items-center justify-end gap-3 text-text-subtle">
-            {error ? (
-              <span className="flex items-center gap-1.5 text-xs text-warning" title={t("offline")}>
-                <WifiOff size={16} />
-              </span>
-            ) : null}
             {showAdminLink ? (
               <Link
                 href="/admin"

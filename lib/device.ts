@@ -1,6 +1,7 @@
 import type { Device, Profile } from "@prisma/client";
 import { db } from "./db";
 import { readDeviceId, writeDeviceId } from "./auth";
+import { dateKey } from "./dates";
 
 export type DeviceWithProfile = Device & {
   profile:
@@ -49,10 +50,17 @@ export async function ensureDevice(userAgent?: string): Promise<DeviceWithProfil
   if (id) {
     const existing = await db.device.findUnique({ where: { id }, include: profileInclude });
     if (existing) {
+      const now = new Date();
       await db.device.update({
         where: { id },
-        data: { lastSeenAt: new Date(), userAgent: userAgent ?? existing.userAgent },
+        data: { lastSeenAt: now, userAgent: userAgent ?? existing.userAgent },
       });
+      // Renew the cookie on the first request of each day. Compare days, not
+      // elapsed time: a wall screen polls every minute, so lastSeenAt is never
+      // 24 h old and the cookie would still expire.
+      if (!existing.lastSeenAt || dateKey(existing.lastSeenAt) !== dateKey(now)) {
+        await writeDeviceId(existing.id);
+      }
       return existing;
     }
   }
