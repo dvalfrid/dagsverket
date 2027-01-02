@@ -7,7 +7,7 @@ import { keyToDate, todayKey, weekDays } from "@/lib/dates";
 import { useWeekNav } from "@/lib/weekNav";
 import { weekdayMessageKey, hexToRgba } from "@/lib/format";
 import { cn } from "../ui";
-import { localDayKey } from "./util";
+import { coversDay, localDayKey } from "./util";
 import { EventDetail, type CalEvent } from "./EventDetail";
 import type { CalendarFeeds, Feed } from "./feeds";
 import { layoutDay, type Placed } from "@/lib/calendarLayout";
@@ -102,7 +102,7 @@ export function CalendarWeek({
       for (const e of events) {
         if (feed && e.feedId !== feed.id) continue;
         if (e.allDay) {
-          if (localDayKey(e.start) <= dayKey && dayKey < localDayKey(e.end)) chips.push(e);
+          if (coversDay(e, dayKey)) chips.push(e);
           continue;
         }
         if (localDayKey(e.start) !== dayKey) continue;

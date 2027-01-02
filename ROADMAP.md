@@ -19,7 +19,7 @@ Rough priority order. Each item is a self-contained change.
 | Docker image published to GHCR + compose quickstart                       | ✅ Done (v1)                                                       |
 | API / route-handler integration tests                                     | 🔲 Planned — [#1](https://github.com/dvalfrid/dagsverket/issues/1) |
 | End-to-end tests (Playwright)                                             | 🔲 Planned — [#2](https://github.com/dvalfrid/dagsverket/issues/2) |
-| ICS parser edge cases (TZID, multi-day all-day, RECURRENCE-ID)            | 🔲 Planned — [#3](https://github.com/dvalfrid/dagsverket/issues/3) |
+| ICS parser edge cases (TZID, multi-day all-day, RECURRENCE-ID)            | ✅ Done — [#3](https://github.com/dvalfrid/dagsverket/issues/3)    |
 | Local calendar events (create/edit in Dagsverket, not just subscribe)     | 🔲 Planned (v2)                                                    |
 | Weather widget + location setting                                         | 🔲 Planned (v2)                                                    |
 | Chore points / rewards                                                    | 🔲 Planned (v2)                                                    |

@@ -7,6 +7,11 @@ export function localDayKey(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** All-day DTEND is the first date without a chip. */
+export function coversDay(event: { start: string; end: string }, day: string): boolean {
+  return localDayKey(event.start) <= day && day < localDayKey(event.end);
+}
+
 export function groupByDay<T extends { start: string }>(items: T[]): Map<string, T[]> {
   const map = new Map<string, T[]>();
   for (const item of items) {
