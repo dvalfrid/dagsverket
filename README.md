@@ -38,7 +38,7 @@ default `1234`), gå till **Enheter**, para skärmen mot en profil – klart.
 | ----------------------------- | --------------------------------------------- |
 | `npm run dev`                 | Utvecklingsserver                             |
 | `npm run build` / `npm start` | Produktionsbygge / -server                    |
-| `npm test`                    | Vitest (datumlogik, recurrence, ICS-parsning) |
+| `npm test`                    | Vitest (enhetstester och API-tester i SQLite) |
 | `npm run db:migrate`          | Ny migration i dev                            |
 | `npm run db:studio`           | Prisma Studio                                 |
 | `npm run db:reset`            | Nollställ databasen + seed                    |

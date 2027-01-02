@@ -148,12 +148,15 @@ AI-assisted code is welcome and held to the exact same standards.
 Do not commit until the change is confirmed working in `npm run dev`. Then:
 
 ```bash
-npm test            # vitest — lib/ logic (dates, recurrence, ICS, signing, …)
+npm test            # vitest — unit and route integration tests
 npm run typecheck   # tsc --noEmit
 npm run build       # full Next build (also type-checks)
 ```
 
 Vitest specs live in `tests/`. Run one file with `npx vitest run tests/dates.test.ts`.
+Run the API checks alone with `npm test -- --project routes`. Each run applies the
+Prisma migrations to a temporary SQLite database, seeds a chore and a profile,
+and removes the database on teardown. No running server or development data is needed.
 
 ## Documentation requirements
 
@@ -212,6 +215,6 @@ Docker image build. Version bump follows the commits: `fix`/`perf` → patch,
 | `lib/`                | `db`, `auth`/`signing`/`loginLimiter`, `device`, `dates`, `recurrence`, `ics`/`calendar`, `bus`, `widgets`, `calendarLayout`, `useLiveData`, `format`, `http` |
 | `messages/`           | `sv.json` (default) + `en.json`                                                                                                                               |
 | `prisma/`             | `schema.prisma`, `migrations/`, `seed.ts`                                                                                                                     |
-| `tests/`              | Vitest unit specs                                                                                                                                             |
+| `tests/`              | Vitest unit and route integration specs                                                                                                                       |
 
 Deeper notes: [docs/architecture.md](docs/architecture.md) and [CLAUDE.md](CLAUDE.md).
